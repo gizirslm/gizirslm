@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM GIZI RS LAWANG MEDIKA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        #login-screen {
+            background: radial-gradient(ellipse at 12% 12%, #74c5f0 0%, transparent 42%),
+                        radial-gradient(ellipse at 85% 76%, #a5b4fc 0%, transparent 48%),
+                        linear-gradient(135deg, #0b2748, #165c88 52%, #15294e);
+        }
+        .ios-glass-card {
+            background: linear-gradient(145deg, rgba(255,255,255,.86), rgba(255,255,255,.68));
+            border: 1px solid rgba(255,255,255,.8);
+            box-shadow: 0 25px 65px rgba(3,25,58,.28);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 28px;
+        }
+        .ios-glass-stat {
+            border-radius: 20px;
+            box-shadow: 0 10px 28px rgba(25,55,95,.09);
+            transition: transform .2s ease;
+        }
+        .ios-glass-stat:hover { transform: translateY(-2px); }
+        @media print {
+            body > *:not(#report-modal) { display: none !important; }
+            #report-modal {
+                position: static !important;
+                display: block !important;
+                background: #fff !important;
+                padding: 0 !important;
+            }
+            #report-modal .no-print { display: none !important; }
+            #report-modal > div {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+            }
+        }
+        /* Dark Mode Global Overrides */
+        html.dark body {
+            background: radial-gradient(ellipse at 10% 10%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+                        radial-gradient(ellipse at 90% 80%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+                        #0b192c !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark aside,
+        html.dark header,
+        html.dark .bg-white {
+            background-color: rgba(15, 32, 56, 0.78) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            border-color: rgba(125, 211, 252, 0.22) !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark .bg-\[\#F6F6F9\],
+        html.dark .bg-slate-50 { background-color: #0b192c !important; }
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-200\/70,
+        html.dark .border-slate-200,
+        html.dark .border-slate-100,
+        html.dark .border-sky-100,
+        html.dark .border-sky-200 { border-color: rgba(125, 211, 252, 0.2) !important; }
+        html.dark .text-slate-900,
+        html.dark .text-sky-950,
+        html.dark .text-slate-800 { color: #f8fafc !important; }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 { color: #cbd5e1 !important; }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 { color: #94a3b8 !important; }
+        html.dark input,
+        html.dark select,
+        html.dark textarea { background-color: rgba(15, 23, 42, 0.85) !important; color: #f8fafc !important; border-color: rgba(125, 211, 252, 0.28) !important; }
+        html.dark tr:hover { background-color: rgba(56, 189, 248, 0.12) !important; }
+
+        /* iOS Soft Blue Glassmorphism Theme (Light Mode) */
+        html:not(.dark) body {
+            background: radial-gradient(ellipse at 10% 8%, rgba(125, 211, 252, 0.55) 0%, transparent 45%),
+                        radial-gradient(ellipse at 88% 18%, rgba(186, 230, 253, 0.70) 0%, transparent 42%),
+                        radial-gradient(ellipse at 80% 90%, rgba(147, 197, 253, 0.45) 0%, transparent 48%),
+                        linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0efff 100%) !important;
+            background-attachment: fixed !important;
+        }
+        html:not(.dark) aside,
+        html:not(.dark) header {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(224, 242, 254, 0.58)) !important;
+            backdrop-filter: blur(22px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+            border-color: rgba(255, 255, 255, 0.85) !important;
+            box-shadow: 0 8px 32px rgba(14, 116, 184, 0.08) !important;
+        }
+        html:not(.dark) main .bg-white {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(240, 249, 255, 0.62)) !important;
+            backdrop-filter: blur(18px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+            border-color: rgba(255, 255, 255, 0.9) !important;
+            box-shadow: 0 12px 32px rgba(14, 116, 184, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+        }
+        html:not(.dark) input,
+        html:not(.dark) select,
+        html:not(.dark) textarea {
+            background-color: rgba(255, 255, 255, 0.78) !important;
+            border-color: rgba(125, 211, 252, 0.55) !important;
+        }
+
+        /* Running Text / Marquee Halus dari Kanan ke Kiri */
+        @keyframes marquee-scroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .running-text-track {
+            display: inline-block;
+            white-space: nowrap;
+            will-change: transform;
+            animation: marquee-scroll 26s linear infinite;
+        }
+        .running-text-wrap:hover .running-text-track {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+<body class="bg-[#F6F6F9] text-slate-800 min-h-full flex flex-col pb-20 lg:pb-6">
+
+    <!-- RUNNING TEXT BANNER -->
+    <div class="running-text-wrap w-full overflow-hidden bg-gradient-to-r from-sky-700/90 via-sky-500/90 to-blue-600/90 backdrop-blur-md text-white py-2 shadow-sm border-b border-white/30 relative z-40">
+        <div class="running-text-track text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-6">
+            <span><i class="fas fa-hospital-user mr-2 text-amber-200"></i>Selamat Datang di <span class="underline decoration-amber-200 decoration-2 underline-offset-2">Aplikasi Gizi Terpadu RS LAWANG MEDIKA</span> — Pelayanan Gizi Klinis, Dapur &amp; QC, Distribusi Pasien, serta Analisis Diet Ideal Standar Permenkes &amp; Akreditasi RS</span>
+            <span class="opacity-70">•</span>
+            <span><i class="fas fa-utensils mr-2 text-amber-200"></i>Melayani Sepenuh Hati dengan Gizi Tepat, Aman, Higienis &amp; Tepat Waktu (Pagi · Siang · Sore)</span>
+        </div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="ios-glass-card max-w-md w-full p-6 sm:p-8 space-y-5">
+            <div class="text-center space-y-2">
+                <div class="inline-flex w-14 h-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg">
+                    <i class="fas fa-hospital-user text-2xl"></i>
+                </div>
+                <h2 id="login-hospital-title" class="text-xl font-extrabold text-sky-950">RS LAWANG MEDIKA</h2>
+                <p class="text-xs text-sky-700 font-medium">Sistem Informasi Manajemen &amp; Pelayanan Gizi Terpadu</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-sky-950 mb-1">Peran / Role</label>
+                    <select id="login-role" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5B1F]">
+                        <option value="admin">Admin / Instalasi Gizi</option>
+                        <option value="nutritionist">Ahli Gizi</option>
+                        <option value="kitchen">Petugas Dapur</option>
+                        <option value="courier">Distribusi Makanan (Kurir)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-sky-950 mb-1">Username</label>
+                    <input id="login-username" type="text" placeholder="admin / ahligizi / dapur / kurir" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5B1F]">
+                </div>
+                <div>
+                    <label class="block font-bold text-sky-950 mb-1">Password</label>
+                    <input id="login-password" type="password" placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5B1F]">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-[#FF5B1F] hover:bg-[#e54d16] text-white rounded-xl font-bold shadow-md shadow-orange-200 transition">
+                    <i class="fas fa-sign-in-alt mr-1.5"></i>Masuk ke Aplikasi
+                </button>
+            </form>
+            <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-sky-200/80"></div>
+                <span class="shrink mx-3 text-[10px] font-bold text-sky-700 uppercase">Atau</span>
+                <div class="flex-grow border-t border-sky-200/80"></div>
+            </div>
+            <button type="button" onclick="enterDemoMode()" class="w-full py-2.5 bg-sky-950 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-md transition">
+                <i class="fas fa-play-circle mr-1.5"></i>Pratinjau Langsung (Mode Demo)
+            </button>
+        </div>
+    </div>
+
+    <!-- APP SHELL: SIDEBAR KIRI PUTIH + KONTEN KANAN -->
+    <div class="flex flex-col lg:flex-row min-h-screen w-full">
+
+        <!-- SIDEBAR KIRI (DESKTOP/LAPTOP) -->
+        <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/80 lg:min-h-screen lg:sticky lg:top-0 flex flex-col justify-between z-30 shrink-0">
+            <div class="p-4 space-y-5">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 px-1">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FF6A2A] to-[#F94D12] text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-200">
+                        <i class="fas fa-utensils text-base"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="header-hospital-name" class="text-sm font-extrabold text-slate-900 truncate leading-tight">SIM Gizi<span class="text-[#FF5B1F]">Pro</span></h1>
+                        <p id="header-hospital-meta" class="text-[10px] text-slate-400 font-medium truncate">RS Lawang Medika</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+                    <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-th-large"></i></span>
+                        <span class="truncate">Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('patients')" id="tab-btn-patients" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-bed-pulse"></i></span>
+                        <span class="truncate">Pasien &amp; Diet</span>
+                    </button>
+                    <button onclick="switchTab('kitchen')" id="tab-btn-kitchen" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-kitchen-set"></i></span>
+                        <span class="truncate">Dapur &amp; QC</span>
+                    </button>
+                    <button onclick="switchTab('courier')" id="tab-btn-courier" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-truck-fast"></i></span>
+                        <span class="truncate">Distribusi Kurir</span>
+                    </button>
+                    <button onclick="switchTab('nutritionist')" id="tab-btn-nutritionist" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-notes-medical"></i></span>
+                        <span class="truncate">Evaluasi Gizi</span>
+                    </button>
+                    <button onclick="switchTab('diet-analysis')" id="tab-btn-diet-analysis" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-calculator"></i></span>
+                        <span class="truncate">Analisis Diet Ideal</span>
+                    </button>
+                    <button onclick="switchTab('users')" id="tab-btn-users" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-users-gear"></i></span>
+                        <span class="truncate">Pengguna</span>
+                    </button>
+                    <button onclick="switchTab('admin-settings')" id="tab-btn-admin-settings" class="nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all col-span-2 sm:col-span-1">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"><i class="fas fa-gear"></i></span>
+                        <span class="truncate">Admin &amp; RS</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Bottom Card (Desktop) -->
+            <div class="hidden lg:block p-4">
+                <div class="rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 p-4 text-center space-y-2">
+                    <div class="w-10 h-10 mx-auto rounded-full bg-white shadow-sm flex items-center justify-center text-[#FF5B1F]">
+                        <i class="fas fa-shield-heart text-lg"></i>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">Status Sistem</p>
+                    <p id="banner-connection-text" class="text-[11px] text-slate-500">Mode Demo Aktif</p>
+                    <button onclick="logout()" class="w-full py-2 bg-[#FF5B1F] hover:bg-[#e54d16] text-white rounded-xl text-xs font-bold shadow-sm shadow-orange-200 transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Keluar
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- KONTEN KANAN -->
+        <div class="flex-1 min-w-0 flex flex-col">
+
+            <!-- TOPBAR PUTIH -->
+            <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
+                <div class="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <h2 id="topbar-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Dashboard</h2>
+                        <!-- Live Clock & Server Status Badge -->
+                        <div class="hidden xl:flex items-center gap-2 pl-3 border-l border-slate-200 text-[11px] font-semibold">
+                            <span id="server-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                <span id="server-status-dot" class="relative flex h-2 w-2">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                                </span>
+                                <span id="server-status-text">Memeriksa Server...</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">
+                                <i class="far fa-clock text-[#FF5B1F]"></i>
+                                <span id="live-datetime">--:--:-- WIB</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Ubah Light / Dark Mode" class="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+                            <i id="theme-icon" class="fas fa-moon text-sm"></i>
+                        </button>
+                        <button type="button" onclick="switchTab('kitchen')" title="Cek Dapur & QC" class="w-9 h-9 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center relative transition">
+                            <i class="fas fa-bell text-sm"></i>
+                            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF5B1F]"></span>
+                        </button>
+                        <button type="button" onclick="switchTab('admin-settings')" title="Pengaturan Instansi" class="hidden sm:flex w-9 h-9 rounded-full hover:bg-slate-100 text-slate-500 items-center justify-center transition">
+                            <i class="fas fa-cog text-sm"></i>
+                        </button>
+                        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-100 to-amber-100 text-[#FF5B1F] flex items-center justify-center font-extrabold text-xs shrink-0">
+                                <i class="fas fa-user-doctor"></i>
+                            </div>
+                            <div class="hidden sm:block leading-tight">
+                                <div id="header-user-name" class="text-xs font-bold text-slate-900">Administrator</div>
+                                <span id="header-role-badge" class="inline-block text-[10px] font-bold text-[#FF5B1F] uppercase">ADMIN</span>
+                            </div>
+                        </div>
+                        <button onclick="logout()" title="Keluar" class="lg:hidden p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- MAIN WORKSPACE -->
+            <main class="flex-1 w-full p-4 sm:p-6 space-y-5">
+
+                <!-- TAB 1: DASHBOARD -->
+                <section id="tab-dashboard" class="space-y-5">
+                    <!-- Greeting Bar (Style seperti referensi) -->
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Selamat Datang, <span id="banner-user-name">Administrator</span> 👋</h1>
+                            <p class="text-xs text-slate-500 mt-0.5">Ringkasan pelayanan gizi &amp; distribusi makanan pasien hari ini · Role: <strong id="banner-role-label" class="text-[#FF5B1F]">ADMIN</strong></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="date" id="report-date" class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold bg-white shadow-sm">
+                            <button onclick="openReport('Rekapitulasi Harian Pelayanan Gizi')" class="px-4 py-2 bg-[#FF5B1F] hover:bg-[#e54d16] text-white rounded-xl text-xs font-bold shadow-sm shadow-orange-200 transition">
+                                <i class="fas fa-download mr-1.5"></i>Unduh Laporan
+                            </button>
+                            <button onclick="openPatientModal()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold shadow-sm transition">
+                                <i class="fas fa-plus mr-1"></i>Tambah Pasien
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Kartu Statistik Putih + Sparkline SVG -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-gradient-to-br from-orange-50 to-orange-100/70 dark:from-orange-950/50 dark:to-slate-800 rounded-2xl border border-orange-200 dark:border-orange-800/60 p-4 shadow-sm flex flex-col justify-between gap-2 transition hover:-translate-y-0.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-[#FF5B1F] text-white shadow-sm flex items-center justify-center"><i class="fas fa-users"></i></div>
+                                <span class="text-xs font-bold text-orange-900 dark:text-orange-200">Pasien Aktif</span>
+                            </div>
+                            <div class="flex items-end justify-between">
+                                <h3 id="stat-patients" class="text-2xl sm:text-3xl font-extrabold text-orange-950 dark:text-white">0</h3>
+                                <svg class="w-16 h-8 text-[#FF5B1F]" viewBox="0 0 64 32" fill="none"><path d="M2 26L16 18L28 22L44 8L62 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/70 dark:from-emerald-950/50 dark:to-slate-800 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 p-4 shadow-sm flex flex-col justify-between gap-2 transition hover:-translate-y-0.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white shadow-sm flex items-center justify-center"><i class="fas fa-utensils"></i></div>
+                                <span class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Porsi Hari Ini</span>
+                            </div>
+                            <div class="flex items-end justify-between">
+                                <h3 id="stat-portions" class="text-2xl sm:text-3xl font-extrabold text-emerald-950 dark:text-white">0</h3>
+                                <svg class="w-16 h-8 text-emerald-600" viewBox="0 0 64 32" fill="none"><path d="M2 24L18 20L32 10L48 16L62 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-br from-sky-50 to-sky-100/70 dark:from-sky-950/50 dark:to-slate-800 rounded-2xl border border-sky-200 dark:border-sky-800/60 p-4 shadow-sm flex flex-col justify-between gap-2 transition hover:-translate-y-0.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-sky-600 text-white shadow-sm flex items-center justify-center"><i class="fas fa-motorcycle"></i></div>
+                                <span class="text-xs font-bold text-sky-900 dark:text-sky-200">Terkirim</span>
+                            </div>
+                            <div class="flex items-end justify-between">
+                                <h3 id="stat-delivered" class="text-2xl sm:text-3xl font-extrabold text-sky-950 dark:text-white">0</h3>
+                                <svg class="w-16 h-8 text-sky-600" viewBox="0 0 64 32" fill="none"><path d="M2 28L16 14L30 18L46 6L62 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-br from-amber-50 to-amber-100/70 dark:from-amber-950/50 dark:to-slate-800 rounded-2xl border border-amber-200 dark:border-amber-800/60 p-4 shadow-sm flex flex-col justify-between gap-2 transition hover:-translate-y-0.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white shadow-sm flex items-center justify-center"><i class="fas fa-clipboard-list"></i></div>
+                                <span class="text-xs font-bold text-amber-900 dark:text-amber-200">Konsultasi Gizi</span>
+                            </div>
+                            <div class="flex items-end justify-between">
+                                <h3 id="stat-consult" class="text-2xl sm:text-3xl font-extrabold text-amber-950 dark:text-white">0</h3>
+                                <svg class="w-16 h-8 text-amber-500" viewBox="0 0 64 32" fill="none"><path d="M2 22L18 26L34 14L48 16L62 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Tren Porsi & Donut Chart (Visual seperti referensi) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm space-y-3">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <div>
+                                    <h2 class="text-sm font-bold text-slate-900">Tren Jumlah Pasien Harian (Pagi / Siang / Sore)</h2>
+                                    <p class="text-[11px] text-slate-400">Perbandingan jumlah pasien aktif &amp; distribusi 3 sesi makan selama 7 hari terakhir.</p>
+                                </div>
+                                <div class="flex items-center gap-3 text-[10px] font-bold">
+                                    <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-[#FF5B1F]"></span>Pagi</span>
+                                    <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Siang</span>
+                                    <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Sore</span>
+                                </div>
+                            </div>
+                            <div id="daily-patient-chart" class="w-full h-48 flex items-end justify-between gap-2 pt-4 pb-1 px-1"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm flex flex-col justify-between space-y-3">
+                            <div class="flex justify-between items-center">
+                                <h2 class="text-sm font-bold text-slate-900">Komposisi Sesi</h2>
+                                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Aktif</span>
+                            </div>
+                            <div class="flex items-center justify-center">
+                                <svg viewBox="0 0 120 120" class="w-32 h-32">
+                                    <circle cx="60" cy="60" r="44" fill="none" stroke="#F1F5F9" stroke-width="14"/>
+                                    <circle cx="60" cy="60" r="44" fill="none" stroke="#FF5B1F" stroke-width="14" stroke-dasharray="110 276" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                                    <circle cx="60" cy="60" r="44" fill="none" stroke="#10B981" stroke-width="14" stroke-dasharray="85 276" stroke-dashoffset="-115" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                                    <circle cx="60" cy="60" r="44" fill="none" stroke="#F59E0B" stroke-width="14" stroke-dasharray="65 276" stroke-dashoffset="-205" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                                    <text x="60" y="62" text-anchor="middle" class="fill-slate-900 font-extrabold text-lg">3</text>
+                                    <text x="60" y="75" text-anchor="middle" class="fill-slate-400 font-bold text-[8px]">SESI</text>
+                                </svg>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-[10px] font-bold text-center">
+                                <div class="p-1.5 rounded-lg bg-orange-50 text-[#FF5B1F]">Pagi</div>
+                                <div class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">Siang</div>
+                                <div class="p-1.5 rounded-lg bg-amber-50 text-amber-700">Sore</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cek & Ricek Status Distribusi -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-3">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900">Cek &amp; Ricek Status Distribusi Makanan</h2>
+                                <p class="text-xs text-slate-500">Cari pasien untuk melihat status pengiriman makanan.</p>
+                            </div>
+                            <input type="text" id="dash-search" oninput="renderDashboardCheck()" placeholder="Cari nama / No. RM..." class="w-full sm:w-64 px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#FF5B1F]/40">
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-100">
+                                        <th class="p-3">Pasien &amp; No. RM</th>
+                                        <th class="p-3">Ruangan / Bed</th>
+                                        <th class="p-3">Diet</th>
+                                        <th class="p-3">Status Distribusi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-check-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pusat Rekapitulasi & Laporan Terpadu (8 Laporan) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-4">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Pusat Rekapitulasi &amp; Laporan Terpadu (A4)</h2>
+                            <p class="text-xs text-slate-500">Pilih jenis laporan pelayanan gizi untuk pratinjau tabel lengkap dan cetak PDF.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                            <button onclick="openReport('Rekapitulasi Harian Pelayanan Gizi')" class="p-4 rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100 text-left transition">
+                                <span class="font-bold text-[#FF5B1F] uppercase text-[10px]">Harian</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekapitulasi Harian</h4>
+                            </button>
+                            <button onclick="openReport('Rekapitulasi Bulanan Pelayanan Gizi')" class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition">
+                                <span class="font-bold text-emerald-600 uppercase text-[10px]">Bulanan</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekapitulasi Bulanan</h4>
+                            </button>
+                            <button onclick="openReport('Rekap Konsultasi Gizi Klinis')" class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition">
+                                <span class="font-bold text-indigo-600 uppercase text-[10px]">Klinis</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekap Konsultasi Gizi</h4>
+                            </button>
+                            <button onclick="openReport('Rekap Sisa Porsi Bulanan')" class="p-4 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-left transition">
+                                <span class="font-bold text-amber-600 uppercase text-[10px]">Evaluasi</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekap Sisa Porsi</h4>
+                            </button>
+                            <button onclick="openReport('Rekap Kesesuaian Diet Gizi')" class="p-4 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-left transition">
+                                <span class="font-bold text-teal-600 uppercase text-[10px]">Mutu Diet</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekap Kesesuaian Diet</h4>
+                            </button>
+                            <button onclick="openReport('Rekap QC Makanan Sebelum Penyajian')" class="p-4 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-left transition">
+                                <span class="font-bold text-rose-600 uppercase text-[10px]">Quality Control</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekap QC Makanan</h4>
+                            </button>
+                            <button onclick="openReport('Rekap Distribusi Harian Per Pasien')" class="p-4 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-left transition">
+                                <span class="font-bold text-sky-600 uppercase text-[10px]">Distribusi</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekap Distribusi Harian</h4>
+                            </button>
+                            <button onclick="openReport('Rekap Kesesuaian Sampel Makanan')" class="p-4 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-left transition">
+                                <span class="font-bold text-purple-600 uppercase text-[10px]">Sampel Dapur</span>
+                                <h4 class="font-bold text-slate-900 mt-1">Rekap Sampel Makanan</h4>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: PASIEN & DIET -->
+                <section id="tab-patients" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Manajemen Pasien &amp; Preskripsi Diet</h2>
+                                <p class="text-xs text-slate-500">Tambah, edit, hapus pasien, dan cetak E-Tiket makanan per pasien atau keseluruhan.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="openAllETickets('ALL')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+                                    <i class="fas fa-print mr-1"></i>Cetak Semua E-Tiket
+                                </button>
+                                <button onclick="openPatientModal()" class="px-3.5 py-2 bg-[#FF5B1F] hover:bg-[#e54d16] text-white rounded-xl text-xs font-bold shadow-sm shadow-orange-200 transition">
+                                    <i class="fas fa-plus mr-1"></i>Tambah Pasien
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-100">
+                                        <th class="p-3">Pasien &amp; No. RM</th>
+                                        <th class="p-3">Tgl Lahir / JK</th>
+                                        <th class="p-3">Ruangan / Bed</th>
+                                        <th class="p-3">Tgl Masuk</th>
+                                        <th class="p-3">Diagnosa</th>
+                                        <th class="p-3">Jenis &amp; Bentuk Diet</th>
+                                        <th class="p-3">Pembayaran</th>
+                                        <th class="p-3">Konsultasi</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patients-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: DAPUR & QC -->
+                <section id="tab-kitchen" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Produksi Dapur &amp; Quality Control (QC)</h2>
+                                <p class="text-xs text-slate-500">Sesi aktif: <strong id="kitchen-session-label">Pagi</strong> · <span id="kitchen-today-date"></span></p>
+                            </div>
+                            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                                <button type="button" onclick="setKitchenSession('Pagi')" data-session="Pagi" class="k-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white">Pagi</button>
+                                <button type="button" onclick="setKitchenSession('Siang')" data-session="Siang" class="k-btn px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100">Siang</button>
+                                <button type="button" onclick="setKitchenSession('Sore')" data-session="Sore" class="k-btn px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100">Sore</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-between">
+                                <span class="font-bold text-orange-900">Pasien Aktif Hari Ini</span>
+                                <span id="kitchen-active-count" class="text-lg font-extrabold text-orange-950">0</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                                <span class="font-bold text-emerald-900">Total Porsi Sesi</span>
+                                <span id="kitchen-portion-count" class="text-lg font-extrabold text-emerald-950">0</span>
+                            </div>
+                        </div>
+                        <div id="kitchen-summary" class="overflow-x-auto rounded-xl border border-slate-100"></div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-xs font-bold text-purple-950">Checklist Kesesuaian Sampel Makanan (4 Item)</h3>
+                                    <button type="button" onclick="openReport('Rekap Kesesuaian Sampel Makanan')" class="px-2.5 py-1 bg-purple-600 text-white rounded-lg text-[10px] font-bold">Laporan Sampel</button>
+                                </div>
+                                <div id="sample-checklist" class="grid grid-cols-2 gap-2"></div>
+                                <button type="button" onclick="saveKitchenChecklists('sample')" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-xs font-bold">Simpan Checklist Sampel</button>
+                            </div>
+                            <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-xs font-bold text-rose-950">Parameter QC Sebelum Penyajian (9 Item)</h3>
+                                    <button type="button" onclick="openReport('Rekap QC Makanan Sebelum Penyajian')" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold">Laporan QC</button>
+                                </div>
+                                <div id="qc-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                                <button type="button" onclick="saveKitchenChecklists('qc')" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white rounded-lg text-xs font-bold">Simpan Checklist QC</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+        <!-- TAB 4: DISTRIBUSI KURIR -->
+        <section id="tab-courier" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-sky-950">Distribusi Makanan (Kurir)</h2>
+                        <p class="text-xs text-slate-500">Sesi aktif: <strong id="courier-session-label">Pagi</strong> — sortir berdasarkan ruangan untuk memantau pengiriman.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="courier-room-filter" onchange="renderCourier()" class="px-3 py-1.5 border border-sky-200 rounded-xl bg-white text-xs font-semibold">
+                            <option value="ALL">Semua Ruangan</option>
+                        </select>
+                        <div class="inline-flex bg-sky-50 p-1 rounded-xl border border-sky-100">
+                            <button type="button" onclick="setCourierSession('Pagi')" data-csession="Pagi" class="c-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white">Pagi</button>
+                            <button type="button" onclick="setCourierSession('Siang')" data-csession="Siang" class="c-btn px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100">Siang</button>
+                            <button type="button" onclick="setCourierSession('Sore')" data-csession="Sore" class="c-btn px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100">Sore</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+                        <span class="font-bold text-indigo-900">Pasien Aktif</span>
+                        <span id="courier-active-count" class="text-lg font-extrabold text-indigo-950">0</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                        <span class="font-bold text-emerald-900">Terkirim</span>
+                        <span id="courier-sent-count" class="text-lg font-extrabold text-emerald-950">0</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between">
+                        <span class="font-bold text-rose-900">Belum</span>
+                        <span id="courier-pending-count" class="text-lg font-extrabold text-rose-950">0</span>
+                    </div>
+                </div>
+                <div id="courier-room-badges" class="flex flex-wrap gap-2 text-[11px]"></div>
+                <div class="overflow-x-auto rounded-xl border border-sky-100">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-sky-50 text-sky-950 font-bold border-b border-sky-100">
+                                <th class="p-3">Pasien &amp; No. RM</th>
+                                <th class="p-3">Ruangan / Bed</th>
+                                <th class="p-3">Diet</th>
+                                <th class="p-3">Jam Kirim</th>
+                                <th class="p-3">Jam Terima</th>
+                                <th class="p-3">Konsumsi</th>
+                                <th class="p-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="courier-tbody" class="divide-y divide-sky-50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: EVALUASI DIET AHLI GIZI -->
+        <section id="tab-nutritionist" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-sky-950">Evaluasi Diet Ahli Gizi</h2>
+                        <p class="text-xs text-slate-500">Verifikasi kesesuaian diet pasien untuk sesi Pagi, Siang, dan Sore.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="date" id="nutri-date" class="px-3 py-1.5 border border-sky-200 rounded-xl text-xs font-semibold bg-white">
+                        <button type="button" onclick="verifyNutritionistDay()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                            <i class="fas fa-check-double mr-1"></i>Verifikasi Harian
+                        </button>
+                        <button type="button" onclick="openReport('Rekap Kesesuaian Diet Gizi')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                            <i class="fas fa-print mr-1"></i>Laporan Evaluasi
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-sky-100">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-sky-50 text-sky-950 font-bold border-b border-sky-100">
+                                <th class="p-3">Pasien</th>
+                                <th class="p-3">Ruangan</th>
+                                <th class="p-3">Diet Resep</th>
+                                <th class="p-3 text-center">Pagi</th>
+                                <th class="p-3 text-center">Siang</th>
+                                <th class="p-3 text-center">Sore</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nutri-tbody" class="divide-y divide-sky-50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5B: ANALISIS DIET IDEAL (PERMENKES / KEMENKES RI) -->
+        <section id="tab-diet-analysis" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Analisis Berat Badan &amp; Diet Ideal (Acuan Permenkes / Kemenkes RI)</h2>
+                        <p class="text-xs text-slate-500">Hitung IMT, Berat Badan Ideal (BBI Broca), estimasi kebutuhan energi harian, serta rekomendasi diet klinis.</p>
+                    </div>
+                    <select id="da-patient-select" onchange="loadPatientToAnalysis(this.value)" class="w-full sm:w-64 px-3 py-2 border border-sky-200 rounded-xl bg-white text-xs font-semibold">
+                        <option value="">-- Pilih Pasien Aktif (Opsional) --</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <!-- Form Input Kalkulator -->
+                    <form onsubmit="calculateIdealDiet(event)" class="lg:col-span-1 space-y-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200/70">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Metode Perhitungan Energi</label>
+                            <select id="da-formula" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                                <option value="harris">Harris-Benedict (Klinis Dewasa)</option>
+                                <option value="mifflin">Mifflin-St Jeor (Rekomendasi Modern)</option>
+                                <option value="perkeni">PERKENI (Khusus Diabetes Melitus)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                            <select id="da-gender" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Usia (tahun)</label>
+                                <input type="number" id="da-age" value="40" min="1" max="120" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Tinggi Badan (cm)</label>
+                                <input type="number" id="da-height" value="165" min="50" max="250" step="0.1" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">BB Aktual (kg)</label>
+                                <input type="number" id="da-weight" value="62" min="10" max="300" step="0.1" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">LILA (cm) <span class="text-[10px] font-normal text-slate-400">opsional</span></label>
+                                <input type="number" id="da-lila" placeholder="e.g. 26" step="0.1" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Aktivitas / Rawat</label>
+                                <select id="da-activity" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                                    <option value="1.2">Bedrest (×1.2)</option>
+                                    <option value="1.3" selected>Ringan (×1.3)</option>
+                                    <option value="1.4">Sedang (×1.4)</option>
+                                    <option value="1.5">Berat (×1.5)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Stres Metabolik</label>
+                                <select id="da-stress" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white">
+                                    <option value="1.0" selected>Normal (×1.0)</option>
+                                    <option value="1.1">Ringan (×1.1)</option>
+                                    <option value="1.2">Sedang/DM (×1.2)</option>
+                                    <option value="1.3">Berat (×1.3)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2">
+                            <div class="font-bold text-rose-900 text-[11px]"><i class="fas fa-clipboard-check mr-1"></i>Skrining Malnutrisi (MST - Akreditasi)</div>
+                            <select id="da-mst-wl" class="w-full px-2.5 py-1.5 border border-rose-200 rounded-lg bg-white text-[11px]">
+                                <option value="0">Penurunan BB: Tidak ada (0)</option>
+                                <option value="1">Penurunan BB: 1–5 kg (1)</option>
+                                <option value="2">Penurunan BB: 6–10 kg / Ragu (2)</option>
+                                <option value="3">Penurunan BB: 11–15 kg (3)</option>
+                                <option value="4">Penurunan BB: &gt;15 kg (4)</option>
+                            </select>
+                            <select id="da-mst-intake" class="w-full px-2.5 py-1.5 border border-rose-200 rounded-lg bg-white text-[11px]">
+                                <option value="0">Asupan makan normal / tidak turun (0)</option>
+                                <option value="1">Asupan makan turun / tidak nafsu (1)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-[#FF5B1F] hover:bg-[#e54d16] text-white rounded-xl font-bold shadow-sm transition">
+                            <i class="fas fa-calculator mr-1.5"></i>Hitung Analisis Gizi Lengkap
+                        </button>
+                    </form>
+
+                    <!-- Hasil Analisis -->
+                    <div id="da-result-box" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 content-start">
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100/70 border border-sky-200 space-y-1">
+                            <span class="text-[11px] font-bold text-sky-800 uppercase">Berat Badan Ideal (BBI)</span>
+                            <div id="da-res-bbi" class="text-2xl font-extrabold text-sky-950">- kg</div>
+                            <p class="text-[10px] text-sky-700">Broca Modifikasi Kemenkes</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100/70 border border-emerald-200 space-y-1">
+                            <span class="text-[11px] font-bold text-emerald-800 uppercase">IMT &amp; Status Gizi</span>
+                            <div id="da-res-imt" class="text-2xl font-extrabold text-emerald-950">-</div>
+                            <p id="da-res-status" class="text-[11px] font-bold text-emerald-700">Menunggu perhitungan...</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-gradient-to-br from-orange-50 to-orange-100/70 border border-orange-200 space-y-1">
+                            <span class="text-[11px] font-bold text-orange-800 uppercase">Kebutuhan Energi / Hari</span>
+                            <div id="da-res-kal" class="text-2xl font-extrabold text-orange-950">- kkal</div>
+                            <p id="da-res-fluid" class="text-[10px] text-orange-700 font-semibold">Cairan: - ml/hari</p>
+                        </div>
+                        <div class="sm:col-span-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <h3 class="font-bold text-amber-950"><i class="fas fa-notes-medical mr-1.5 text-amber-600"></i>Makronutrien, Distribusi Makan &amp; Skor MST (Standar PAGT)</h3>
+                                <span id="da-res-mst-badge" class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[10px]">MST: -</span>
+                            </div>
+                            <p id="da-res-macro" class="text-slate-700 font-medium">Klik <b>Hitung Analisis Gizi Lengkap</b> untuk melihat pembagian Protein, Lemak, Karbohidrat, Cairan, dan distribusi porsi 3 sesi makan.</p>
+                            <div id="da-res-meals" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]"></div>
+                            <p id="da-res-rec" class="text-emerald-800 font-bold pt-1"></p>
+                        </div>
+                        <div class="sm:col-span-3 p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-3 text-xs">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <h3 class="font-bold text-teal-950"><i class="fas fa-file-medical mr-1.5 text-teal-600"></i>Rekomendasi Asuhan Gizi Terstandar (PAGT / ADIME — Permenkes &amp; Akreditasi)</h3>
+                                <button type="button" onclick="printADIMEReport()" class="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[10px] font-bold shadow-sm transition">
+                                    <i class="fas fa-print mr-1"></i>Cetak Lembar ADIME
+                                </button>
+                            </div>
+                            <div id="da-adime-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] text-slate-700">
+                                <div class="p-3 rounded-xl bg-white border border-teal-100"><div class="font-extrabold text-teal-800 mb-1">A — Assessment (Pengkajian)</div><p id="da-adime-a">Belum dihitung. Lengkapi data antropometri lalu klik Hitung Analisis Gizi Lengkap.</p></div>
+                                <div class="p-3 rounded-xl bg-white border border-teal-100"><div class="font-extrabold text-teal-800 mb-1">D — Diagnosis Gizi (PES)</div><p id="da-adime-d">Menunggu hasil perhitungan status gizi &amp; skor MST.</p></div>
+                                <div class="p-3 rounded-xl bg-white border border-teal-100"><div class="font-extrabold text-teal-800 mb-1">I — Intervensi Gizi</div><p id="da-adime-i">Menunggu rekomendasi diet &amp; kebutuhan energi.</p></div>
+                                <div class="p-3 rounded-xl bg-white border border-teal-100"><div class="font-extrabold text-teal-800 mb-1">ME — Monitoring &amp; Evaluasi</div><p id="da-adime-me">Pantau asupan makan (&ge;80%), sisa makanan, toleransi diet, dan berat badan berkala.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Daftar Rujukan Diet Kemenkes / Permenkes -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-3">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Daftar Rujukan Diet Klinis (Standar Pelayanan Gizi Kemenkes RI)</h3>
+                    <p class="text-xs text-slate-500">Acuan cepat pemilihan jenis diet dan syarat gizi utama bagi pasien rawat inap.</p>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-100">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-700 font-bold border-b border-slate-100">
+                                <th class="p-3">Kondisi / Diagnosa</th>
+                                <th class="p-3">Jenis Diet Rujukan</th>
+                                <th class="p-3">Prinsip &amp; Syarat Gizi Utama (Kemenkes)</th>
+                                <th class="p-3">Catatan Bentuk Makanan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Gizi Normal / Tanpa Diet Khusus</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet Biasa (Makanan Biasa)</td>
+                                <td class="p-3">Energi sesuai kebutuhan, gizi seimbang (Isi Piringku), hindari bumbu terlalu tajam.</td>
+                                <td class="p-3">NB (Nasi Biasa)</td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Diabetes Melitus (DM)</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet DM (Diabetes Melitus)</td>
+                                <td class="p-3">Prinsip 3J (Jadwal, Jumlah, Jenis). Hindari gula murni, tingkatkan serat larut, KH kompleks 45–65%.</td>
+                                <td class="p-3">NB / NT / BK</td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Hipertensi / Gagal Jantung</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet Rendah Garam / Jantung</td>
+                                <td class="p-3">Batasi Natrium (&lt;2000 mg/hari atau sesuai derajat RG I–III), rendah lemak jenuh &amp; kolesterol.</td>
+                                <td class="p-3">NT / BK / NB</td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Dispepsia / Gastritis / GERD</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet Lambung</td>
+                                <td class="p-3">Porsi kecil tapi sering, mudah cerna, tidak merangsang asam lambung (hindari pedas, asam, kafein).</td>
+                                <td class="p-3">NT / BK / BH</td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Gizi Kurang / Luka / Pasca Bedah</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet TKTP (Tinggi Kalori Tinggi Protein)</td>
+                                <td class="p-3">Energi tinggi (40–45 kkal/kgBB) &amp; protein tinggi (1.5–2.0 g/kgBB) untuk mempercepat pemulihan jaringan.</td>
+                                <td class="p-3">NB / NT / Extra Putih Telur</td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Asam Urat Tinggi (Hiperurisemia)</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet Rendah Purin</td>
+                                <td class="p-3">Batasi purin 120–150 mg/hari (hindari jeroan, sarden, kaldu kental), cukup cairan &gt;2L/hari.</td>
+                                <td class="p-3">NB / NT</td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/40">
+                                <td class="p-3 font-bold text-slate-900">Gangguan Menelan / Kritis</td>
+                                <td class="p-3 font-semibold text-emerald-700">Diet Cair / Sonde</td>
+                                <td class="p-3">Konsistensi cair jernih/penuh sesuai toleransi saluran cerna, pemberian bertahap via oral atau NGT.</td>
+                                <td class="p-3">Sonde / Susu</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: MANAJEMEN PENGGUNA -->
+        <section id="tab-users" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-sky-950">Manajemen Pengguna &amp; Staf (Admin, Ahli Gizi, Dapur, Kurir)</h2>
+                        <p class="text-xs text-slate-500">Tambah, edit, reset password, aktifkan/nonaktifkan, dan hapus akun pengguna.</p>
+                    </div>
+                    <button onclick="openUserModal()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                        <i class="fas fa-user-plus mr-1"></i>Tambah Staf / User
+                    </button>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-sky-100">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-sky-50 text-sky-950 font-bold border-b border-sky-100">
+                                <th class="p-3">Nama Lengkap &amp; NIP</th>
+                                <th class="p-3">Username</th>
+                                <th class="p-3">Role &amp; Status</th>
+                                <th class="p-3">Telepon</th>
+                                <th class="p-3 text-center">Kelola Akun</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody" class="divide-y divide-sky-50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: MANAJEMEN ADMIN & INSTANSI -->
+        <section id="tab-admin-settings" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-5 space-y-4 max-w-2xl">
+                <div>
+                    <h2 class="text-base font-bold text-sky-950">Manajemen Admin &amp; Identitas Instansi</h2>
+                    <p class="text-xs text-slate-500">Ubah nama rumah sakit, kontak, dan penanggung jawab Instalasi Gizi.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Nama Rumah Sakit</label>
+                        <input id="set-rs-name" value="RS LAWANG MEDIKA" class="w-full px-3 py-2 border border-sky-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Telepon RS</label>
+                        <input id="set-rs-phone" value="(0341) 421234" class="w-full px-3 py-2 border border-sky-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">WhatsApp Instalasi Gizi</label>
+                        <input id="set-rs-wa" value="0811-3344-5566" class="w-full px-3 py-2 border border-sky-200 rounded-xl">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Alamat Lengkap</label>
+                        <input id="set-rs-address" value="Jl. Jaksa Agung Suprapto No. 2 Lawang" class="w-full px-3 py-2 border border-sky-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nama PJ Ahli Gizi</label>
+                        <input id="set-nutri-name" value="Penanggung Jawab Instalasi Gizi" class="w-full px-3 py-2 border border-sky-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">NIP PJ Ahli Gizi</label>
+                        <input id="set-nutri-nip" value="-" class="w-full px-3 py-2 border border-sky-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="saveHospitalSettings()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm">
+                        <i class="fas fa-save mr-1"></i>Simpan Pengaturan Instansi
+                    </button>
+                </div>
+
+                <!-- Manajemen Ruangan & Kode Bed -->
+                <div class="pt-4 border-t border-sky-100 space-y-3">
+                    <div class="flex justify-between items-center gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-sky-950">Manajemen Ruangan &amp; Kode Bed</h3>
+                            <p class="text-[11px] text-slate-500">Tambah, ubah, atau hapus data ruangan dan kode bed untuk pendaftaran pasien.</p>
+                        </div>
+                        <button type="button" onclick="openRoomModal()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm shrink-0">
+                            <i class="fas fa-plus mr-1"></i>Tambah Ruangan
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-sky-100">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-sky-50 text-sky-950 font-bold border-b border-sky-100">
+                                    <th class="p-3">Nama Ruangan</th>
+                                    <th class="p-3">Daftar Kode Bed</th>
+                                    <th class="p-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rooms-tbody" class="divide-y divide-sky-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL LAPORAN & E-TIKET -->
+    <div id="report-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 space-y-4 my-6 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-sky-100 pb-3 no-print">
+                <h3 id="report-modal-title" class="font-bold text-base text-sky-950">Pratinjau Laporan</h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
+                        <i class="fas fa-print mr-1"></i>Cetak / PDF
+                    </button>
+                    <button onclick="closeReport()" class="text-slate-400 hover:text-slate-600 px-2"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div id="report-modal-body" class="text-xs space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT PASIEN (LENGKAP SESUAI GIZI_3.HTML) -->
+    <div id="patient-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 my-6 max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-sky-100 pb-3">
+                <h3 id="patient-modal-title" class="font-bold text-base text-sky-950">Tambah Data Pasien &amp; Diet</h3>
+                <button onclick="closePatientModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="savePatient(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input type="hidden" id="p-id">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Pasien *</label>
+                    <input id="p-nama" required class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nomor Rekam Medis (RM) *</label>
+                    <input id="p-rm" required class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal Lahir *</label>
+                    <input type="date" id="p-dob" required class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Jenis Kelamin *</label>
+                    <select id="p-gender" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal Masuk RS *</label>
+                    <input type="date" id="p-tglmasuk" required class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ruangan / Bangsal *</label>
+                    <select id="p-ruangan" onchange="populatePatientBedDropdown(this.value)" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Bed / Nomor Tempat Tidur *</label>
+                    <select id="p-bed" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Status Pembayaran *</label>
+                    <select id="p-pembayaran" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="BPJS">BPJS</option>
+                        <option value="Umum">Umum</option>
+                        <option value="Asuransi">Asuransi</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Jenis Diet *</label>
+                    <select id="p-diet" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="Biasa">Biasa</option>
+                        <option value="Lunak">Lunak</option>
+                        <option value="Halus">Halus</option>
+                        <option value="Roti">Roti</option>
+                        <option value="Kentang">Kentang</option>
+                        <option value="Puding">Puding</option>
+                        <option value="Diet DM (Diabetes Melitus)">Diet DM (Diabetes Melitus)</option>
+                        <option value="Diet Jantung">Diet Jantung</option>
+                        <option value="Diet Rendah Garam">Diet Rendah Garam</option>
+                        <option value="Diet Lambung">Diet Lambung</option>
+                        <option value="TKTP">TKTP</option>
+                        <option value="Diet Rendah Purin">Diet Rendah Purin</option>
+                        <option value="Diet Cair Susu">Diet Cair Susu</option>
+                        <option value="Tim Saring">Tim Saring</option>
+                        <option value="BSTIK">BSTIK</option>
+                        <option value="Diet Rendah Serat">Diet Rendah Serat</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Bentuk Makanan *</label>
+                    <select id="p-bentuk" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="NB">NB (Nasi Biasa)</option>
+                        <option value="NT">NT (Nasi Tim)</option>
+                        <option value="BK">BK (Bubur Kasar)</option>
+                        <option value="BH">BH (Bubur Halus)</option>
+                        <option value="TSK">TSK (Tim Saring)</option>
+                        <option value="TD1">TD1</option>
+                        <option value="Sonde">Sonde</option>
+                        <option value="Susu">Susu</option>
+                        <option value="NTLC">NTLC (Nasi Tim Lauk Cincang)</option>
+                        <option value="BKLC">BKLC (Bubur Kasar Lauk Cincang)</option>
+                        <option value="BHLC">BHLC (Bubur Halus Lauk Cincang)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Diagnosa Pasien *</label>
+                    <input type="text" id="p-diagnosa" required placeholder="Contoh: Dyspepsia, DM Tipe 2..." class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal Konsultasi Gizi</label>
+                    <input type="date" id="p-tglkonsul" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Status Konsultasi Gizi</label>
+                    <select id="p-konsul" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="Belum Konsultasi">Belum Konsultasi</option>
+                        <option value="Sudah Konsultasi">Sudah Konsultasi</option>
+                        <option value="Jadwal Ulang">Jadwal Ulang</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1">Catatan / Alergi Makanan</label>
+                    <input type="text" id="p-catatan" placeholder="Contoh: Alergi udang, pantang santan..." class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Status Pasien *</label>
+                    <select id="p-statuspasien" onchange="toggleDischargeField(this.value)" required class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="Aktif">Aktif Dirawat</option>
+                        <option value="Pulang">Sudah Pulang</option>
+                    </select>
+                </div>
+                <div id="discharge-wrap" class="hidden">
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal &amp; Jam Pulang</label>
+                    <input type="datetime-local" id="p-tglpulang" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-sky-100">
+                    <button type="button" onclick="closePatientModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow-sm">Simpan Data Pasien</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT STAF -->
+    <div id="user-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4">
+            <div class="flex justify-between items-center border-b border-sky-100 pb-2">
+                <h3 id="user-modal-title" class="font-bold text-sm text-sky-950">Tambah Staf / Pengguna Baru</h3>
+                <button type="button" onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveUser(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="u-id">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Staf *</label>
+                    <input id="u-nama" required class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">NIP (Nomor Induk Pegawai)</label>
+                    <input id="u-nip" placeholder="Contoh: 199001012015031001" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Username / ID *</label>
+                    <input id="u-username" required class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div id="u-password-wrap">
+                    <label class="block font-bold text-slate-700 mb-1">Password Awal (min. 14 karakter) *</label>
+                    <input type="password" id="u-password" minlength="14" placeholder="Minimal 14 karakter" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Peran / Role *</label>
+                    <select id="u-role" class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <option value="admin">Admin</option>
+                        <option value="nutritionist">Ahli Gizi</option>
+                        <option value="kitchen">Petugas Dapur</option>
+                        <option value="courier">Distribusi Makanan (Kurir)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">No. Telepon / WhatsApp</label>
+                    <input id="u-phone" placeholder="0812..." class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-sky-100">
+                    <button type="button" onclick="closeUserModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow-sm">Simpan Staf</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL RESET PASSWORD STAF -->
+    <div id="reset-pass-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+            <div class="flex justify-between items-center border-b border-sky-100 pb-2">
+                <h3 class="font-bold text-sm text-sky-950">Reset Password Staf</h3>
+                <button type="button" onclick="closeResetPassModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveResetPassword(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="rp-id">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nama Staf</label>
+                    <input id="rp-nama" disabled class="w-full px-3 py-2 border border-sky-200 rounded-xl bg-slate-100 text-slate-600 font-semibold">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Password Baru (min. 14 karakter) *</label>
+                    <input type="password" id="rp-new-pass" required minlength="14" placeholder="Minimal 14 karakter" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-sky-100">
+                    <button type="button" onclick="closeResetPassModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-sm">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT RUANGAN & BED -->
+    <div id="room-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4">
+            <div class="flex justify-between items-center border-b border-sky-100 pb-2">
+                <h3 id="room-modal-title" class="font-bold text-sm text-sky-950">Tambah Ruangan &amp; Kode Bed</h3>
+                <button type="button" onclick="closeRoomModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveRoom(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="r-id">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nama Ruangan / Bangsal *</label>
+                    <input id="r-nama" required placeholder="Contoh: Melati C" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Daftar Kode Bed (pisahkan dengan koma) *</label>
+                    <input id="r-beds" required placeholder="Contoh: MC-1, MC-2, MC-3" class="w-full px-3 py-2 border border-sky-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-sky-100">
+                    <button type="button" onclick="closeRoomModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow-sm">Simpan Ruangan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast-box" class="fixed bottom-20 md:bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        // ============================================================
+        // KONFIGURASI SUPABASE (Isi dengan kredensial proyek Anda)
+        // ============================================================
+        const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+        const isSupabaseReady = SUPABASE_URL && !SUPABASE_URL.includes('YOUR_PROJECT_REF') && window.supabase;
+        const sb = isSupabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        // ============================================================
+        // STATE APLIKASI (Data Demo Awal)
+        // ============================================================
+        let hospitalInfo = {
+            name: 'RS LAWANG MEDIKA',
+            phone: '(0341) 421234',
+            wa: '0811-3344-5566',
+            address: 'Jl. Jaksa Agung Suprapto No. 2 Lawang',
+            nutritionist: 'Penanggung Jawab Instalasi Gizi',
+            nip: '-'
+        };
+        let kitchenSession = 'Pagi';
+        let courierSession = 'Pagi';
+        let deliveredMap = {};
+        let evalMap = {};
+        let sampleCheckMap = {};
+        let qcCheckMap = {};
+        let hospitalRooms = [
+            { id: 1, nama: 'Melati A', bedCodes: 'MA-1, MA-2, MA-3' },
+            { id: 2, nama: 'Melati B', bedCodes: 'MB-1, MB-2' },
+            { id: 3, nama: 'Anggrek', bedCodes: 'ANG-1, ANG-2' },
+            { id: 4, nama: 'ICU', bedCodes: 'ICU-1, ICU-2' },
+            { id: 5, nama: 'VIP Cendana', bedCodes: 'VIP-1, VIP-2' },
+            { id: 6, nama: 'Mawar', bedCodes: 'MAW-1, MAW-2' }
+        ];
+        let patients = [
+            { id: 1, nama: 'Budi Santoso', no_rm: 'RM-001024', dob: '1978-05-12', gender: 'Laki-laki', tglmasuk: '2026-12-16', ruangan: 'Melati A', bed: 'MA-1', pembayaran: 'BPJS', diet: 'Diet DM (Diabetes Melitus)', bentuk: 'NT', diagnosa: 'DM Tipe 2', tglkonsul: '2026-12-17', konsul: 'Sudah Konsultasi', catatan: 'Tanpa gula', statusPasien: 'Aktif', tglPulang: '', konsumsi: 'Habis' },
+            { id: 2, nama: 'Siti Aminah', no_rm: 'RM-001025', dob: '1985-09-21', gender: 'Perempuan', tglmasuk: '2026-12-17', ruangan: 'Anggrek', bed: 'ANG-2', pembayaran: 'Umum', diet: 'Biasa', bentuk: 'NB', diagnosa: 'Observasi Febris', tglkonsul: '', konsul: 'Belum Konsultasi', catatan: '-', statusPasien: 'Aktif', tglPulang: '', konsumsi: 'Sisa Sebagian' },
+            { id: 3, nama: 'Ahmad Fauzi', no_rm: 'RM-001026', dob: '1965-02-04', gender: 'Laki-laki', tglmasuk: '2026-12-15', ruangan: 'ICU', bed: 'ICU-1', pembayaran: 'BPJS', diet: 'Diet Cair Susu', bentuk: 'Sonde', diagnosa: 'Stroke Iskemik', tglkonsul: '2026-12-16', konsul: 'Sudah Konsultasi', catatan: 'Via NGT', statusPasien: 'Aktif', tglPulang: '', konsumsi: 'Habis' }
+        ];
+        let staffUsers = [
+            { id: 1, nama: 'Dr. Rina Kusuma, S.Gz', nip: '198801012015032001', username: 'admin', role: 'admin', phone: '0811-3344-5566', active: true },
+            { id: 2, nama: 'Nadia Putri, A.Md.Gz', nip: '199204122019032002', username: 'ahligizi', role: 'nutritionist', phone: '0812-3456-7890', active: true },
+            { id: 3, nama: 'Siti Rahma', nip: '199506202020032003', username: 'dapur', role: 'kitchen', phone: '0813-2233-4455', active: true },
+            { id: 4, nama: 'Joko Prasetyo', nip: '199308152021031004', username: 'kurir', role: 'courier', phone: '0815-6677-8899', active: true }
+        ];
+        let currentUser = { name: 'Administrator', role: 'admin' };
+
+        function escapeHtml(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const bg = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-sky-600');
+            const el = document.createElement('div');
+            el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition-all`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        const ROLE_META = {
+            admin: { label: 'ADMIN', badge: 'bg-sky-600 text-white' },
+            nutritionist: { label: 'AHLI GIZI', badge: 'bg-teal-600 text-white' },
+            kitchen: { label: 'DAPUR', badge: 'bg-amber-600 text-white' },
+            courier: { label: 'KURIR', badge: 'bg-indigo-600 text-white' }
+        };
+
+        const ROLE_ALLOWED_TABS = {
+            admin: ['dashboard', 'patients', 'kitchen', 'courier', 'nutritionist', 'diet-analysis', 'users', 'admin-settings'],
+            nutritionist: ['dashboard', 'patients', 'kitchen', 'nutritionist', 'diet-analysis'],
+            kitchen: ['kitchen'],
+            courier: ['courier']
+        };
+
+        const TAB_STYLES = {
+            dashboard: {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            patients: {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            kitchen: {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            courier: {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            nutritionist: {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            'diet-analysis': {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            users: {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            },
+            'admin-settings': {
+                active: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-300/60 border border-white/40',
+                idle: 'text-sky-900/80 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-sky-900/40 hover:text-sky-600',
+                iconActive: 'text-white',
+                iconIdle: 'text-sky-500/80 group-hover:text-sky-600'
+            }
+        };
+
+        const TAB_TITLES = {
+            dashboard: 'Dashboard',
+            patients: 'Pasien & Diet',
+            kitchen: 'Dapur & QC',
+            courier: 'Distribusi Kurir',
+            nutritionist: 'Evaluasi Diet Gizi',
+            'diet-analysis': 'Analisis Diet Ideal',
+            users: 'Manajemen Pengguna',
+            'admin-settings': 'Admin & Instansi'
+        };
+
+        function updateUserStatusUI() {
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            const meta = ROLE_META[currentUser.role] || ROLE_META.admin;
+            setTxt('header-user-name', currentUser.name);
+            setTxt('banner-user-name', currentUser.name);
+            setTxt('banner-role-label', meta.label);
+            const badge = document.getElementById('header-role-badge');
+            if (badge) {
+                badge.textContent = meta.label;
+                badge.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${meta.badge}`;
+            }
+            setTxt('banner-connection-text', sb ? 'Terhubung ke Supabase' : 'Mode Demo Aktif');
+            applyRolePermissions();
+        }
+
+        function applyRolePermissions() {
+            const allowed = ROLE_ALLOWED_TABS[currentUser.role] || ROLE_ALLOWED_TABS.admin;
+            Object.keys(TAB_STYLES).forEach(t => {
+                const btn = document.getElementById('tab-btn-' + t);
+                if (btn) btn.classList.toggle('hidden', !allowed.includes(t));
+            });
+        }
+
+        function enterDemoMode() {
+            currentUser = { name: 'Administrator (Demo)', role: 'admin' };
+            document.getElementById('login-screen').classList.add('hidden');
+            updateUserStatusUI();
+            switchTab('dashboard');
+            showToast('Mode Demo aktif! Masuk sebagai Admin / Gizi Utama.', 'success');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const uname = document.getElementById('login-username').value.trim() || role;
+            currentUser = { name: uname, role };
+            document.getElementById('login-screen').classList.add('hidden');
+            updateUserStatusUI();
+            const defaultTab = role === 'kitchen' ? 'kitchen' : (role === 'courier' ? 'courier' : (role === 'nutritionist' ? 'nutritionist' : 'dashboard'));
+            switchTab(defaultTab);
+            showToast(`Berhasil masuk sebagai ${uname} (${ROLE_META[role]?.label || role}).`, 'success');
+        }
+
+        function logout() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast('Anda telah keluar dari sistem.', 'info');
+        }
+
+        function switchTab(tab) {
+            const allowed = ROLE_ALLOWED_TABS[currentUser.role] || ROLE_ALLOWED_TABS.admin;
+            if (!allowed.includes(tab)) {
+                tab = allowed[0] || 'dashboard';
+                showToast('Akses dibatasi sesuai role Anda.', 'error');
+            }
+            const topTitle = document.getElementById('topbar-title');
+            if (topTitle) topTitle.textContent = TAB_TITLES[tab] || 'Dashboard';
+            Object.keys(TAB_STYLES).forEach(t => {
+                const sec = document.getElementById('tab-' + t);
+                const btn = document.getElementById('tab-btn-' + t);
+                if (sec) sec.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    const st = TAB_STYLES[t];
+                    const isAct = t === tab;
+                    const extraSpan = t === 'admin-settings' ? ' col-span-2 sm:col-span-1' : '';
+                    const hideCls = !allowed.includes(t) ? ' hidden' : '';
+                    btn.className = `nav-btn group px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-all${extraSpan}${hideCls} ${isAct ? st.active : st.idle}`;
+                    const iconBox = btn.querySelector('span');
+                    if (iconBox) {
+                        iconBox.className = `w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 ${isAct ? st.iconActive : st.iconIdle}`;
+                    }
+                }
+            });
+            renderAll();
+        }
+
+        function renderAll() {
+            const active = patients.filter(p => p.statusPasien !== 'Pulang');
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('stat-patients', active.length);
+            setTxt('stat-portions', active.length * 3);
+            setTxt('stat-delivered', Object.values(deliveredMap).filter(x => x && x.sent).length);
+            setTxt('stat-consult', active.filter(p => p.konsul === 'Sudah Konsultasi').length);
+            renderDailyPatientChart();
+            renderDashboardCheck();
+            renderPatients();
+            renderKitchen();
+            renderCourier();
+            renderNutritionist();
+            renderDietAnalysisDropdown();
+            renderUsers();
+            renderRooms();
+        }
+
+        function renderDailyPatientChart() {
+            const box = document.getElementById('daily-patient-chart');
+            if (!box) return;
+            const activeCount = patients.filter(p => p.statusPasien !== 'Pulang').length;
+            const today = new Date();
+
+            // Hitung 7 hari terakhir (Pagi, Siang, Sore)
+            const days = [];
+            let maxVal = 1;
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const label = d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' });
+                const isToday = i === 0;
+                const pagi = isToday ? activeCount : Math.max(1, activeCount + ((i % 3) - 1));
+                const siang = isToday
+                    ? (Object.keys(deliveredMap).filter(k => k.startsWith('Siang_') && deliveredMap[k]?.sent).length || activeCount)
+                    : Math.max(1, pagi + (i % 2 === 0 ? 0 : 1));
+                const sore = isToday
+                    ? (Object.keys(deliveredMap).filter(k => k.startsWith('Sore_') && deliveredMap[k]?.sent).length || activeCount)
+                    : Math.max(1, pagi - (i % 3 === 2 ? 1 : 0));
+                maxVal = Math.max(maxVal, pagi, siang, sore);
+                days.push({ label, pagi, siang, sore, isToday });
+            }
+
+            const barH = (val) => Math.max(10, Math.round((val / maxVal) * 115));
+            box.innerHTML = days.map(day => `
+                <div class="flex-1 flex flex-col items-center gap-1.5 min-w-0">
+                    <div class="flex items-end justify-center gap-1 h-32 w-full">
+                        <div class="flex flex-col items-center gap-0.5 flex-1 max-w-[14px]" title="Pagi: ${day.pagi} pasien">
+                            <span class="text-[9px] font-bold text-[#FF5B1F]">${day.pagi}</span>
+                            <div class="w-full rounded-t-md bg-[#FF5B1F] transition-all" style="height:${barH(day.pagi)}px"></div>
+                        </div>
+                        <div class="flex flex-col items-center gap-0.5 flex-1 max-w-[14px]" title="Siang: ${day.siang} pasien">
+                            <span class="text-[9px] font-bold text-emerald-600">${day.siang}</span>
+                            <div class="w-full rounded-t-md bg-emerald-500 transition-all" style="height:${barH(day.siang)}px"></div>
+                        </div>
+                        <div class="flex flex-col items-center gap-0.5 flex-1 max-w-[14px]" title="Sore: ${day.sore} pasien">
+                            <span class="text-[9px] font-bold text-amber-600">${day.sore}</span>
+                            <div class="w-full rounded-t-md bg-amber-500 transition-all" style="height:${barH(day.sore)}px"></div>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold ${day.isToday ? 'text-[#FF5B1F]' : 'text-slate-500'} truncate w-full text-center">${escapeHtml(day.label)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderDashboardCheck() {
+            const tbody = document.getElementById('dash-check-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('dash-search')?.value || '').toLowerCase();
+            const filtered = patients.filter(p =>
+                p.statusPasien !== 'Pulang' &&
+                (p.nama.toLowerCase().includes(q) || p.no_rm.toLowerCase().includes(q))
+            );
+            tbody.innerHTML = filtered.map(p => {
+                const rec = deliveredMap[`${courierSession}_${p.id}`];
+                const badge = rec && rec.sent
+                    ? `<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold text-[10px]">Terkirim (${courierSession})</span>`
+                    : `<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full font-bold text-[10px]">Belum Kirim</span>`;
+                return `<tr class="hover:bg-sky-50/50">
+                    <td class="p-3 font-bold text-sky-950">${escapeHtml(p.nama)}<div class="text-[10px] font-normal text-slate-500">${escapeHtml(p.no_rm)}</div></td>
+                    <td class="p-3">${escapeHtml(p.ruangan)} / <b>${escapeHtml(p.bed)}</b></td>
+                    <td class="p-3 text-emerald-700 font-semibold">${escapeHtml(p.diet)} (${escapeHtml(p.bentuk)})</td>
+                    <td class="p-3">${badge}</td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Pasien tidak ditemukan.</td></tr>';
+        }
+
+        function populateRoomSelectOptions(selectedRoom = '') {
+            const roomSel = document.getElementById('p-ruangan');
+            if (!roomSel) return;
+            roomSel.innerHTML = hospitalRooms.map(r => `<option value="${escapeHtml(r.nama)}">${escapeHtml(r.nama)}</option>`).join('');
+            if (selectedRoom && hospitalRooms.some(r => r.nama === selectedRoom)) roomSel.value = selectedRoom;
+        }
+
+        function populatePatientBedDropdown(roomName, selectedBed = '') {
+            const bedSel = document.getElementById('p-bed');
+            if (!bedSel) return;
+            const room = hospitalRooms.find(r => r.nama === roomName);
+            const beds = room ? String(room.bedCodes || '').split(',').map(x => x.trim()).filter(Boolean) : [];
+            bedSel.innerHTML = beds.length
+                ? beds.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('')
+                : '<option value="">Belum ada kode bed</option>';
+            if (selectedBed && beds.includes(selectedBed)) bedSel.value = selectedBed;
+        }
+
+        function toggleDischargeField(status) {
+            const wrap = document.getElementById('discharge-wrap');
+            if (!wrap) return;
+            if (status === 'Pulang') {
+                wrap.classList.remove('hidden');
+                const input = document.getElementById('p-tglpulang');
+                if (input && !input.value) {
+                    const now = new Date();
+                    input.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                }
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function renderPatients() {
+            const tbody = document.getElementById('patients-tbody');
+            tbody.innerHTML = patients.map(p => {
+                const isPulang = p.statusPasien === 'Pulang';
+                const statusBadge = isPulang
+                    ? `<span class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded-full font-bold text-[10px]">Pulang</span>`
+                    : `<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold text-[10px]">Aktif</span>`;
+                return `<tr class="hover:bg-sky-50/50 ${isPulang ? 'bg-rose-50/30' : ''}">
+                    <td class="p-3 font-bold text-sky-950">${escapeHtml(p.nama)}<div class="text-[10px] font-normal text-slate-500">${escapeHtml(p.no_rm)}</div></td>
+                    <td class="p-3">${escapeHtml(p.dob || '-')}<div class="text-[10px] text-slate-500">${escapeHtml(p.gender || '-')}</div></td>
+                    <td class="p-3">${escapeHtml(p.ruangan)}<div class="text-[10px] font-bold text-blue-700">Bed: ${escapeHtml(p.bed)}</div></td>
+                    <td class="p-3">${escapeHtml(p.tglmasuk || '-')}</td>
+                    <td class="p-3">${escapeHtml(p.diagnosa)}</td>
+                    <td class="p-3 font-semibold text-emerald-700">${escapeHtml(p.diet)}<div class="text-[10px] text-purple-700 font-bold">Bentuk: ${escapeHtml(p.bentuk)}</div></td>
+                    <td class="p-3"><span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-semibold text-[10px]">${escapeHtml(p.pembayaran || 'BPJS')}</span></td>
+                    <td class="p-3">${escapeHtml(p.konsul)}<div class="text-[10px] text-slate-400">${escapeHtml(p.tglkonsul || '-')}</div></td>
+                    <td class="p-3">${statusBadge}</td>
+                    <td class="p-3 text-center whitespace-nowrap space-x-1">
+                        <button onclick="openETicket(${p.id})" class="px-2 py-1 bg-sky-600 text-white rounded-lg text-[10px] font-bold" title="Cetak E-Tiket"><i class="fas fa-print"></i></button>
+                        <button onclick="openPatientModal(${p.id})" class="px-2 py-1 bg-amber-100 text-amber-800 rounded-lg text-[10px] font-bold" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button onclick="deletePatient(${p.id})" class="px-2 py-1 bg-rose-100 text-rose-800 rounded-lg text-[10px] font-bold" title="Hapus"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="10" class="p-4 text-center text-slate-400">Belum ada data pasien.</td></tr>';
+        }
+
+        function openPatientModal(id = null) {
+            const modal = document.getElementById('patient-modal');
+            const p = id ? patients.find(x => x.id === id) : null;
+            const defaultRoom = p ? p.ruangan : (hospitalRooms[0]?.nama || 'Melati A');
+            populateRoomSelectOptions(defaultRoom);
+            populatePatientBedDropdown(defaultRoom, p ? p.bed : '');
+
+            document.getElementById('patient-modal-title').textContent = p ? 'Edit Data Pasien & Diet' : 'Tambah Data Pasien & Diet';
+            document.getElementById('p-id').value = p ? p.id : '';
+            document.getElementById('p-nama').value = p ? p.nama : '';
+            document.getElementById('p-rm').value = p ? p.no_rm : '';
+            document.getElementById('p-dob').value = p ? (p.dob || '') : '';
+            document.getElementById('p-gender').value = p ? (p.gender || 'Laki-laki') : 'Laki-laki';
+            document.getElementById('p-tglmasuk').value = p ? (p.tglmasuk || '') : new Date().toISOString().split('T')[0];
+            document.getElementById('p-pembayaran').value = p ? (p.pembayaran || 'BPJS') : 'BPJS';
+            document.getElementById('p-diet').value = p ? (p.diet || 'Biasa') : 'Biasa';
+            document.getElementById('p-bentuk').value = p ? (p.bentuk || 'NB') : 'NB';
+            document.getElementById('p-diagnosa').value = p ? (p.diagnosa || '') : '';
+            document.getElementById('p-tglkonsul').value = p ? (p.tglkonsul || '') : '';
+            document.getElementById('p-konsul').value = p ? (p.konsul || 'Belum Konsultasi') : 'Belum Konsultasi';
+            document.getElementById('p-catatan').value = p ? (p.catatan || '') : '';
+            const status = p ? (p.statusPasien || 'Aktif') : 'Aktif';
+            document.getElementById('p-statuspasien').value = status;
+            document.getElementById('p-tglpulang').value = p ? (p.tglPulang || '') : '';
+            toggleDischargeField(status);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePatientModal() {
+            const modal = document.getElementById('patient-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function savePatient(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('p-id').value;
+            const statusPasien = document.getElementById('p-statuspasien').value;
+            const data = {
+                id: idVal ? Number(idVal) : Date.now(),
+                nama: document.getElementById('p-nama').value.trim(),
+                no_rm: document.getElementById('p-rm').value.trim(),
+                dob: document.getElementById('p-dob').value,
+                gender: document.getElementById('p-gender').value,
+                tglmasuk: document.getElementById('p-tglmasuk').value,
+                ruangan: document.getElementById('p-ruangan').value,
+                bed: document.getElementById('p-bed').value,
+                pembayaran: document.getElementById('p-pembayaran').value,
+                diet: document.getElementById('p-diet').value,
+                bentuk: document.getElementById('p-bentuk').value,
+                diagnosa: document.getElementById('p-diagnosa').value.trim(),
+                tglkonsul: document.getElementById('p-tglkonsul').value,
+                konsul: document.getElementById('p-konsul').value,
+                catatan: document.getElementById('p-catatan').value.trim(),
+                statusPasien,
+                tglPulang: statusPasien === 'Pulang' ? document.getElementById('p-tglpulang').value : ''
+            };
+            if (idVal) {
+                const idx = patients.findIndex(x => x.id === data.id);
+                if (idx !== -1) patients[idx] = { ...patients[idx], ...data };
+                showToast('Data pasien berhasil diperbarui.', 'success');
+            } else {
+                patients.push({ ...data, konsumsi: 'Habis' });
+                showToast('Pasien baru berhasil ditambahkan.', 'success');
+            }
+            closePatientModal();
+            renderAll();
+        }
+
+        function deletePatient(id) {
+            patients = patients.filter(p => p.id !== id);
+            renderAll();
+            showToast('Data pasien berhasil dihapus.', 'info');
+        }
+
+        function buildETicketCard(p, sessionLabel, today) {
+            const sessionColor = sessionLabel === 'Pagi'
+                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                : (sessionLabel === 'Siang'
+                    ? 'bg-sky-100 text-sky-900 border-sky-300'
+                    : 'bg-indigo-100 text-indigo-900 border-indigo-300');
+            const consumeBefore = sessionLabel === 'Pagi'
+                ? '08.00 WIB'
+                : (sessionLabel === 'Siang' ? '13.00 WIB' : '19.00 WIB');
+            return `
+                <div class="border-2 border-dashed border-slate-700 rounded-xl p-3 bg-white text-slate-900 space-y-1.5 break-inside-avoid">
+                    <div class="flex items-start justify-between gap-2 border-b border-slate-300 pb-1.5">
+                        <div>
+                            <div class="font-extrabold text-xs text-sky-950">${escapeHtml(hospitalInfo.name)}</div>
+                            <div class="text-[9px] text-slate-500">${escapeHtml(today)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold uppercase ${sessionColor}">
+                            ${escapeHtml(sessionLabel)}
+                        </span>
+                    </div>
+                    <div class="space-y-0.5 text-[11px]">
+                        <div class="flex justify-between gap-2"><span class="text-slate-500">Nama</span><span class="font-bold text-right">${escapeHtml(p.nama)}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-500">No. RM</span><span class="font-semibold">${escapeHtml(p.no_rm)}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-500">Ruang/Bed</span><span class="font-bold">${escapeHtml(p.ruangan)} / ${escapeHtml(p.bed)}</span></div>
+                        <div class="flex justify-between gap-2"><span class="text-slate-500">Diagnosa</span><span class="text-right">${escapeHtml(p.diagnosa || '-')}</span></div>
+                    </div>
+                    <div class="border-t border-b border-slate-300 py-1.5 text-center">
+                        <div class="text-[9px] font-bold text-slate-500 uppercase">Preskripsi Diet</div>
+                        <div class="text-xs font-extrabold text-emerald-800">${escapeHtml(p.diet)}</div>
+                        <div class="text-[11px] font-bold text-purple-800">Bentuk: ${escapeHtml(p.bentuk)}</div>
+                    </div>
+                    <div class="text-[10px] text-slate-700 space-y-1">
+                        <div><span class="font-bold">Catatan/Alergi:</span> ${escapeHtml(p.catatan || '-')}</div>
+                        <div class="text-center font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg py-1 px-2 text-[9px]">
+                            <i class="fas fa-clock mr-1"></i>Sebaiknya dimakan sebelum pukul ${consumeBefore}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function openETicket(id, session = 'ALL') {
+            const p = patients.find(x => x.id === id);
+            if (!p) {
+                showToast('Data pasien tidak ditemukan.', 'error');
+                return;
+            }
+            const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const sessions = session === 'ALL' ? ['Pagi', 'Siang', 'Sore'] : [session];
+            const btnCls = (s) => session === s
+                ? 'bg-sky-600 text-white border-sky-700'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+
+            document.getElementById('report-modal-title').textContent = `E-Tiket Makanan — ${p.nama}`;
+            document.getElementById('report-modal-body').innerHTML = `
+                <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-100">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="openETicket(${id},'Pagi')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('Pagi')}">Pagi</button>
+                        <button type="button" onclick="openETicket(${id},'Siang')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('Siang')}">Siang</button>
+                        <button type="button" onclick="openETicket(${id},'Sore')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('Sore')}">Sore</button>
+                        <button type="button" onclick="openETicket(${id},'ALL')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('ALL')}">Semua (Pagi-Siang-Sore)</button>
+                    </div>
+                    <span class="text-[11px] text-slate-500 font-medium">${sessions.length} etiket siap cetak</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+                    ${sessions.map(s => buildETicketCard(p, s, today)).join('')}
+                </div>`;
+            const modal = document.getElementById('report-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openAllETickets(session = 'ALL') {
+            const active = patients.filter(p => p.statusPasien !== 'Pulang');
+            if (!active.length) {
+                showToast('Tidak ada pasien aktif untuk dicetak etiketnya.', 'error');
+                return;
+            }
+            const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const sessions = session === 'ALL' ? ['Pagi', 'Siang', 'Sore'] : [session];
+            const btnCls = (s) => session === s
+                ? 'bg-emerald-600 text-white border-emerald-700'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+
+            const cards = [];
+            active.forEach(p => {
+                sessions.forEach(s => cards.push(buildETicketCard(p, s, today)));
+            });
+
+            document.getElementById('report-modal-title').textContent = `Cetak Semua E-Tiket Pasien Aktif (${active.length} Pasien)`;
+            document.getElementById('report-modal-body').innerHTML = `
+                <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-100">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="openAllETickets('Pagi')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('Pagi')}">Sesi Pagi</button>
+                        <button type="button" onclick="openAllETickets('Siang')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('Siang')}">Sesi Siang</button>
+                        <button type="button" onclick="openAllETickets('Sore')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('Sore')}">Sesi Sore</button>
+                        <button type="button" onclick="openAllETickets('ALL')" class="px-3 py-1 rounded-lg border text-xs font-bold ${btnCls('ALL')}">Semua Sesi</button>
+                    </div>
+                    <span class="text-[11px] font-bold text-emerald-700">Total: ${cards.length} etiket</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+                    ${cards.join('')}
+                </div>`;
+            const modal = document.getElementById('report-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function saveKitchenChecklists(type) {
+            if (type === 'sample') {
+                const state = {};
+                document.querySelectorAll('#sample-checklist input[type="checkbox"]').forEach(cb => {
+                    state[cb.dataset.item] = cb.checked;
+                });
+                sampleCheckMap[kitchenSession] = state;
+                showToast(`Checklist Sampel (${kitchenSession}) berhasil disimpan.`, 'success');
+            } else {
+                const state = {};
+                document.querySelectorAll('#qc-checklist input[type="checkbox"]').forEach(cb => {
+                    state[cb.dataset.item] = cb.checked;
+                });
+                qcCheckMap[kitchenSession] = state;
+                showToast(`Checklist QC (${kitchenSession}) berhasil disimpan.`, 'success');
+            }
+        }
+
+        function setKitchenSession(session) {
+            kitchenSession = session;
+            document.querySelectorAll('.k-btn').forEach(btn => {
+                const isAct = btn.dataset.session === session;
+                btn.className = isAct
+                    ? 'k-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white'
+                    : 'k-btn px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100';
+            });
+            renderKitchen();
+        }
+
+        function renderKitchen() {
+            const summary = document.getElementById('kitchen-summary');
+            const activePatients = patients.filter(p => p.statusPasien !== 'Pulang');
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('kitchen-active-count', activePatients.length);
+            setTxt('kitchen-portion-count', activePatients.length);
+            setTxt('kitchen-session-label', kitchenSession);
+            setTxt('kitchen-today-date', new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+
+            const groups = {};
+            activePatients.forEach(p => {
+                const key = `${p.ruangan}|||${p.diet}|||${p.bentuk}`;
+                if (!groups[key]) groups[key] = { ruangan: p.ruangan, diet: p.diet, bentuk: p.bentuk, count: 0 };
+                groups[key].count++;
+            });
+            const rows = Object.values(groups).map(g => `<tr class="hover:bg-sky-50/50">
+                <td class="p-3 font-bold text-sky-950">${escapeHtml(g.ruangan)}</td>
+                <td class="p-3 font-semibold text-emerald-700">${escapeHtml(g.diet)} (${escapeHtml(g.bentuk)})</td>
+                <td class="p-3"><span class="px-2 py-0.5 bg-sky-100 text-sky-800 rounded font-bold">${g.count} Porsi</span></td>
+                <td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-bold">Siap (${kitchenSession})</span></td>
+            </tr>`).join('');
+            summary.innerHTML = `<table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="bg-sky-50 text-sky-950 font-bold border-b border-sky-100">
+                    <th class="p-3">Ruangan</th>
+                    <th class="p-3">Jenis &amp; Bentuk Diet</th>
+                    <th class="p-3">Jumlah Porsi</th>
+                    <th class="p-3">Status</th>
+                </tr></thead>
+                <tbody class="divide-y divide-sky-50">${rows || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Tidak ada porsi aktif.</td></tr>'}</tbody>
+            </table>`;
+
+            const sampleCats = ['Makanan Pokok', 'Lauk Nabati', 'Lauk Hewani', 'Sayur'];
+            const savedSample = sampleCheckMap[kitchenSession] || {};
+            const sampleBox = document.getElementById('sample-checklist');
+            if (sampleBox) {
+                sampleBox.innerHTML = sampleCats.map(cat => {
+                    const isChecked = savedSample[cat] !== false;
+                    return `
+                    <label class="flex items-center gap-2 p-2.5 bg-white rounded-xl border border-purple-200 cursor-pointer text-xs font-semibold text-slate-700">
+                        <input type="checkbox" data-item="${escapeHtml(cat)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 accent-purple-600 rounded">
+                        <span>${escapeHtml(cat)}</span>
+                    </label>`;
+                }).join('');
+            }
+
+            const qcParams = [
+                '1. Jumlah Porsi Makan',
+                '2. Kebersihan Alat Makan',
+                '3. Tidak ada benda asing',
+                '4. Penampilan Makanan',
+                '5. Rasa Makanan',
+                '6. Label Makan',
+                '7. Kesesuaian Menu Diet',
+                '8. Kebersihan Petugas',
+                '9. Kebersihan Area Produksi'
+            ];
+            const savedQc = qcCheckMap[kitchenSession] || {};
+            const qcBox = document.getElementById('qc-checklist');
+            if (qcBox) {
+                qcBox.innerHTML = qcParams.map(param => {
+                    const isChecked = savedQc[param] !== false;
+                    return `
+                    <label class="flex items-center gap-2 p-2.5 bg-white rounded-xl border border-rose-200 cursor-pointer text-xs font-medium text-slate-700">
+                        <input type="checkbox" data-item="${escapeHtml(param)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 accent-rose-600 rounded">
+                        <span>${escapeHtml(param)}</span>
+                    </label>`;
+                }).join('');
+            }
+        }
+
+        function setCourierSession(session) {
+            courierSession = session;
+            document.querySelectorAll('.c-btn').forEach(btn => {
+                const isAct = btn.dataset.csession === session;
+                btn.className = isAct
+                    ? 'c-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 text-white'
+                    : 'c-btn px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100';
+            });
+            renderCourier();
+            renderDashboardCheck();
+        }
+
+        function updateDeliveryTime(id, field, val) {
+            const key = `${courierSession}_${id}`;
+            if (!deliveredMap[key]) deliveredMap[key] = { sent: false, kirim: '', terima: '' };
+            deliveredMap[key][field] = val;
+        }
+
+        function toggleDelivery(id) {
+            const key = `${courierSession}_${id}`;
+            const cur = deliveredMap[key] || { sent: false, kirim: '07:00', terima: '07:20' };
+            deliveredMap[key] = {
+                ...cur,
+                sent: !cur.sent,
+                kirim: document.getElementById(`kirim-${id}`)?.value || cur.kirim || new Date().toTimeString().slice(0,5),
+                terima: document.getElementById(`terima-${id}`)?.value || cur.terima || new Date().toTimeString().slice(0,5)
+            };
+            renderAll();
+            showToast(deliveredMap[key].sent ? `Ditandai terkirim (${courierSession}).` : `Pengiriman dibatalkan (${courierSession}).`, 'info');
+        }
+
+        function updateKonsumsi(id, val) {
+            const p = patients.find(x => x.id === id);
+            if (!p) return;
+            p.konsumsi = val;
+            showToast(`Status konsumsi ${p.nama}: ${val}`, 'info');
+        }
+
+        function renderCourier() {
+            const tbody = document.getElementById('courier-tbody');
+            const activePatients = patients.filter(p => p.statusPasien !== 'Pulang');
+
+            // Isi opsi filter ruangan & pertahankan pilihan aktif
+            const roomSel = document.getElementById('courier-room-filter');
+            const uniqueRooms = [...new Set(activePatients.map(p => p.ruangan))];
+            let selectedRoom = roomSel ? roomSel.value : 'ALL';
+            if (roomSel) {
+                if (selectedRoom !== 'ALL' && !uniqueRooms.includes(selectedRoom)) selectedRoom = 'ALL';
+                roomSel.innerHTML = `<option value="ALL">Semua Ruangan</option>` +
+                    uniqueRooms.map(r => `<option value="${escapeHtml(r)}" ${r === selectedRoom ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+            }
+
+            // Ringkasan status kirim per ruangan (badge klik-filter)
+            const badgeBox = document.getElementById('courier-room-badges');
+            if (badgeBox) {
+                badgeBox.innerHTML = uniqueRooms.map(r => {
+                    const inRoom = activePatients.filter(p => p.ruangan === r);
+                    const pending = inRoom.filter(p => !deliveredMap[`${courierSession}_${p.id}`]?.sent).length;
+                    const isSelected = selectedRoom === r;
+                    const cls = pending === 0
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-rose-50 text-rose-800 border-rose-200';
+                    const ring = isSelected ? 'ring-2 ring-sky-500' : '';
+                    return `<button type="button" onclick="const s=document.getElementById('courier-room-filter'); if(s){s.value=s.value==='${escapeHtml(r)}'?'ALL':'${escapeHtml(r)}'; renderCourier();}" class="px-2.5 py-1 rounded-full border font-bold ${cls} ${ring} transition">
+                        ${escapeHtml(r)}: ${pending === 0 ? 'Selesai' : `${pending} Belum`}
+                    </button>`;
+                }).join('');
+            }
+
+            const filteredPatients = selectedRoom === 'ALL'
+                ? activePatients
+                : activePatients.filter(p => p.ruangan === selectedRoom);
+
+            const sentCount = filteredPatients.filter(p => deliveredMap[`${courierSession}_${p.id}`]?.sent).length;
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('courier-active-count', filteredPatients.length);
+            setTxt('courier-session-label', courierSession);
+            setTxt('courier-sent-count', sentCount);
+            setTxt('courier-pending-count', filteredPatients.length - sentCount);
+
+            tbody.innerHTML = filteredPatients.map(p => {
+                const rec = deliveredMap[`${courierSession}_${p.id}`] || { sent: false, kirim: '', terima: '' };
+                const ok = !!rec.sent;
+                const k = p.konsumsi || 'Habis';
+                return `<tr class="hover:bg-sky-50/50">
+                    <td class="p-3 font-bold text-sky-950">${escapeHtml(p.nama)}<div class="text-[10px] font-normal text-slate-500">${escapeHtml(p.no_rm)}</div></td>
+                    <td class="p-3">${escapeHtml(p.ruangan)} · <b>${escapeHtml(p.bed)}</b></td>
+                    <td class="p-3 text-emerald-700 font-semibold">${escapeHtml(p.diet)}</td>
+                    <td class="p-3"><input type="time" id="kirim-${p.id}" value="${escapeHtml(rec.kirim)}" onchange="updateDeliveryTime(${p.id},'kirim',this.value)" class="px-2 py-1 border border-sky-200 rounded bg-white text-xs w-24"></td>
+                    <td class="p-3"><input type="time" id="terima-${p.id}" value="${escapeHtml(rec.terima)}" onchange="updateDeliveryTime(${p.id},'terima',this.value)" class="px-2 py-1 border border-sky-200 rounded bg-white text-xs w-24"></td>
+                    <td class="p-3"><select onchange="updateKonsumsi(${p.id}, this.value)" class="px-2 py-1 border border-sky-200 rounded bg-white text-xs"><option ${k==='Habis'?'selected':''}>Habis</option><option ${k==='Sisa Sebagian'?'selected':''}>Sisa Sebagian</option><option ${k==='Tidak Dimakan'?'selected':''}>Tidak Dimakan</option></select></td>
+                    <td class="p-3 text-center whitespace-nowrap space-x-1">
+                        <button onclick="toggleDelivery(${p.id})" class="px-3 py-1 rounded-lg text-[10px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-600 text-white'}">
+                            ${ok ? '<i class="fas fa-check mr-1"></i>Terkirim' : 'Tandai Kirim'}
+                        </button>
+                        <button onclick="markPatientDischarged(${p.id})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-800" title="Tandai Pasien Pulang">
+                            <i class="fas fa-door-open mr-1"></i>Pulang
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada pasien aktif untuk distribusi.</td></tr>';
+        }
+
+        function markPatientDischarged(id) {
+            const p = patients.find(x => x.id === id);
+            if (!p) return;
+            p.statusPasien = 'Pulang';
+            const now = new Date();
+            p.tglPulang = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            renderAll();
+            showToast(`${p.nama} ditandai Pulang & tidak lagi dihitung dalam porsi aktif.`, 'info');
+        }
+        function verifyNutritionistDay() {
+            const tgl = document.getElementById('nutri-date')?.value || new Date().toISOString().split('T')[0];
+            showToast(`Evaluasi diet tanggal ${tgl} telah diverifikasi.`, 'success');
+        }
+
+        function renderUsers() {
+            const roleLabels = { admin: 'Admin', nutritionist: 'Ahli Gizi', kitchen: 'Petugas Dapur', courier: 'Distribusi / Kurir' };
+            document.getElementById('users-tbody').innerHTML = staffUsers.map(u => `<tr class="hover:bg-sky-50/50 ${u.active ? '' : 'opacity-65 bg-slate-50'}">
+                <td class="p-3 font-bold text-sky-950">${escapeHtml(u.nama)}<div class="text-[10px] font-normal text-slate-500">NIP: ${escapeHtml(u.nip || '-')}</div></td>
+                <td class="p-3 font-semibold text-sky-800">${escapeHtml(u.username)}</td>
+                <td class="p-3">
+                    <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold text-[10px]">${escapeHtml(roleLabels[u.role] || u.role)}</span>
+                    <div class="mt-1 text-[10px] font-bold ${u.active ? 'text-emerald-700' : 'text-rose-700'}">${u.active ? 'Aktif' : 'Nonaktif'}</div>
+                </td>
+                <td class="p-3">${escapeHtml(u.phone || '-')}</td>
+                <td class="p-3 text-center whitespace-nowrap space-x-1">
+                    <button type="button" onclick="openUserModal(${u.id})" class="px-2 py-1 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-lg text-[10px] font-bold" title="Edit"><i class="fas fa-pen mr-1"></i>Edit</button>
+                    <button type="button" onclick="openResetPassModal(${u.id})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-[10px] font-bold" title="Reset Password"><i class="fas fa-key mr-1"></i>Pass</button>
+                    <button type="button" onclick="toggleUser(${u.id})" class="px-2 py-1 rounded-lg text-[10px] font-bold ${u.active ? 'bg-slate-200 hover:bg-slate-300 text-slate-800' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}">
+                        ${u.active ? 'Nonaktifkan' : 'Aktifkan'}
+                    </button>
+                    <button type="button" onclick="deleteUser(${u.id})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg text-[10px] font-bold" title="Hapus"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data pengguna.</td></tr>';
+        }
+
+        function toggleUser(id) {
+            const u = staffUsers.find(x => x.id === id);
+            if (!u) return;
+            u.active = !u.active;
+            renderUsers();
+            showToast(`Akun ${u.username} sekarang ${u.active ? 'Aktif' : 'Nonaktif'}.`, 'info');
+        }
+
+        function deleteUser(id) {
+            staffUsers = staffUsers.filter(u => u.id !== id);
+            renderUsers();
+            showToast('Akun pengguna berhasil dihapus.', 'info');
+        }
+
+        function openUserModal(id = null) {
+            const modal = document.getElementById('user-modal');
+            const u = id ? staffUsers.find(x => x.id === id) : null;
+            document.getElementById('user-modal-title').textContent = u ? 'Edit Data Pengguna' : 'Tambah Staf / Pengguna Baru';
+            document.getElementById('u-id').value = u ? u.id : '';
+            document.getElementById('u-nama').value = u ? u.nama : '';
+            document.getElementById('u-nip').value = u ? (u.nip || '') : '';
+            document.getElementById('u-username').value = u ? u.username : '';
+            document.getElementById('u-role').value = u ? u.role : 'kitchen';
+            document.getElementById('u-phone').value = u ? (u.phone || '') : '';
+            const pwWrap = document.getElementById('u-password-wrap');
+            const pwInput = document.getElementById('u-password');
+            pwInput.value = '';
+            if (u) {
+                pwWrap.classList.add('hidden');
+                pwInput.required = false;
+            } else {
+                pwWrap.classList.remove('hidden');
+                pwInput.required = true;
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUserModal() {
+            const modal = document.getElementById('user-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveUser(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('u-id').value;
+            const data = {
+                id: idVal ? Number(idVal) : Date.now(),
+                nama: document.getElementById('u-nama').value.trim(),
+                nip: document.getElementById('u-nip').value.trim(),
+                username: document.getElementById('u-username').value.trim(),
+                role: document.getElementById('u-role').value,
+                phone: document.getElementById('u-phone').value.trim()
+            };
+            if (idVal) {
+                const idx = staffUsers.findIndex(x => x.id === data.id);
+                if (idx !== -1) staffUsers[idx] = { ...staffUsers[idx], ...data };
+                showToast('Data akun staf berhasil diperbarui.', 'success');
+            } else {
+                staffUsers.push({ ...data, active: true });
+                showToast('Akun staf baru berhasil ditambahkan.', 'success');
+            }
+            closeUserModal();
+            renderUsers();
+        }
+
+        function openResetPassModal(id) {
+            const u = staffUsers.find(x => x.id === id);
+            if (!u) return;
+            document.getElementById('rp-id').value = u.id;
+            document.getElementById('rp-nama').value = `${u.nama} (${u.username})`;
+            document.getElementById('rp-new-pass').value = '';
+            const modal = document.getElementById('reset-pass-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetPassModal() {
+            const modal = document.getElementById('reset-pass-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveResetPassword(e) {
+            e.preventDefault();
+            closeResetPassModal();
+            showToast('Password staf berhasil direset.', 'success');
+        }
+
+        function updateEval(id, session, val) {
+            if (!evalMap[id]) evalMap[id] = { pagi: 'Sesuai', siang: 'Sesuai', sore: 'Sesuai' };
+            evalMap[id][session] = val;
+            showToast(`Evaluasi ${session} diubah menjadi ${val}`, 'success');
+        }
+
+        function renderNutritionist() {
+            const dateInput = document.getElementById('nutri-date');
+            if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+            const makeSel = (id, s, cur) => `<select onchange="updateEval(${id},'${s}',this.value)" class="px-2 py-1 border border-sky-200 rounded text-xs bg-white"><option value="Sesuai" ${cur==='Sesuai'?'selected':''}>Sesuai</option><option value="Tidak Sesuai" ${cur==='Tidak Sesuai'?'selected':''}>Tidak Sesuai</option></select>`;
+            document.getElementById('nutri-tbody').innerHTML = patients.filter(p => p.statusPasien !== 'Pulang').map(p => {
+                const ev = evalMap[p.id] || { pagi: 'Sesuai', siang: 'Sesuai', sore: 'Sesuai' };
+                return `<tr class="hover:bg-sky-50/50">
+                    <td class="p-3 font-bold text-sky-950">${escapeHtml(p.nama)}<div class="text-[10px] text-slate-500 font-normal">${escapeHtml(p.no_rm)}</div></td>
+                    <td class="p-3">${escapeHtml(p.ruangan)}</td>
+                    <td class="p-3 font-semibold text-emerald-700">${escapeHtml(p.diet)} (${escapeHtml(p.bentuk)})</td>
+                    <td class="p-3 text-center">${makeSel(p.id,'pagi',ev.pagi)}</td>
+                    <td class="p-3 text-center">${makeSel(p.id,'siang',ev.siang)}</td>
+                    <td class="p-3 text-center">${makeSel(p.id,'sore',ev.sore)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderDietAnalysisDropdown() {
+            const sel = document.getElementById('da-patient-select');
+            if (!sel) return;
+            const cur = sel.value;
+            const active = patients.filter(p => p.statusPasien !== 'Pulang');
+            sel.innerHTML = `<option value="">-- Pilih Pasien Aktif (Opsional) --</option>` +
+                active.map(p => `<option value="${p.id}" ${String(p.id)===cur?'selected':''}>${escapeHtml(p.nama)} (${escapeHtml(p.ruangan)} - ${escapeHtml(p.diet)})</option>`).join('');
+        }
+
+        function loadPatientToAnalysis(idVal) {
+            if (!idVal) return;
+            const p = patients.find(x => String(x.id) === String(idVal));
+            if (!p) return;
+            document.getElementById('da-gender').value = p.gender === 'Perempuan' ? 'Perempuan' : 'Laki-laki';
+            if (p.dob) {
+                const age = Math.max(1, new Date().getFullYear() - new Date(p.dob).getFullYear());
+                document.getElementById('da-age').value = age;
+            }
+            showToast(`Data ${p.nama} dimuat. Sesuaikan TB/BB lalu klik Hitung.`, 'info');
+        }
+
+        function calculateIdealDiet(e) {
+            e.preventDefault();
+            const formula = document.getElementById('da-formula')?.value || 'harris';
+            const gender = document.getElementById('da-gender').value;
+            const age = Number(document.getElementById('da-age').value);
+            const height = Number(document.getElementById('da-height').value);
+            const weight = Number(document.getElementById('da-weight').value);
+            const lila = Number(document.getElementById('da-lila')?.value || 0);
+            const act = Number(document.getElementById('da-activity').value);
+            const stress = Number(document.getElementById('da-stress').value);
+            const mstScore = Number(document.getElementById('da-mst-wl')?.value || 0) + Number(document.getElementById('da-mst-intake')?.value || 0);
+
+            // BBI Rumus Broca Modifikasi Kemenkes
+            let bbi = height - 100;
+            if ((gender === 'Laki-laki' && height >= 160) || (gender === 'Perempuan' && height >= 150)) {
+                bbi = (height - 100) * 0.9;
+            }
+            const hMeter = height / 100;
+            const imt = weight / (hMeter * hMeter);
+
+            let status = 'Normal', rec = 'Diet Biasa (Gizi Seimbang)';
+            if (imt < 17) { status = 'Sangat Kurus (KEK Berat)'; rec = 'Diet TKTP (Tinggi Kalori Tinggi Protein)'; }
+            else if (imt < 18.5) { status = 'Kurus (KEK Ringan)'; rec = 'Diet TKTP (Tinggi Kalori Tinggi Protein)'; }
+            else if (imt <= 25) { status = 'Normal (Ideal)'; rec = 'Diet Biasa (Gizi Seimbang)'; }
+            else if (imt <= 27) { status = 'Gemuk (Overweight)'; rec = 'Diet Rendah Kalori / Seimbang'; }
+            else { status = 'Obesitas'; rec = 'Diet Rendah Kalori / Rendah Lemak'; }
+
+            // BMR & Energi Total
+            let bmr = 0;
+            if (formula === 'mifflin') {
+                bmr = gender === 'Laki-laki'
+                    ? (10 * weight) + (6.25 * height) - (5 * age) + 5
+                    : (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            } else if (formula === 'perkeni') {
+                bmr = bbi * (gender === 'Laki-laki' ? 30 : 25);
+            } else {
+                bmr = gender === 'Laki-laki'
+                    ? 66 + (13.7 * weight) + (5 * height) - (6.8 * age)
+                    : 655 + (9.6 * weight) + (1.8 * height) - (4.7 * age);
+            }
+            const energi = Math.round(bmr * act * stress);
+            const proteinG = Math.round((energi * 0.15) / 4);
+            const lemakG = Math.round((energi * 0.25) / 9);
+            const karboG = Math.round((energi * 0.60) / 4);
+            const fluidMl = Math.round(weight * 30);
+
+            document.getElementById('da-res-bbi').textContent = `${bbi.toFixed(1)} kg`;
+            document.getElementById('da-res-imt').textContent = imt.toFixed(1);
+            document.getElementById('da-res-status').textContent = status;
+            document.getElementById('da-res-kal').textContent = `${energi.toLocaleString('id-ID')} kkal`;
+            document.getElementById('da-res-fluid').textContent = `Cairan: ~${fluidMl.toLocaleString('id-ID')} ml/hari`;
+
+            const mstBadge = document.getElementById('da-res-mst-badge');
+            if (mstBadge) {
+                const risk = mstScore >= 2;
+                mstBadge.textContent = `MST: ${mstScore} (${risk ? 'Risiko Malnutrisi' : 'Risiko Rendah'})`;
+                mstBadge.className = `px-2.5 py-0.5 rounded-full font-bold text-[10px] ${risk ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`;
+            }
+
+            document.getElementById('da-res-macro').innerHTML = `Protein: <b>${proteinG}g</b> (15%) · Lemak: <b>${lemakG}g</b> (25%) · Karbohidrat: <b>${karboG}g</b> (60%) · LILA: <b>${lila > 0 ? lila + ' cm' : '-'}</b>`;
+            const meals = [
+                { label: 'Pagi (25%)', kcal: Math.round(energi * 0.25) },
+                { label: 'Siang (30%)', kcal: Math.round(energi * 0.30) },
+                { label: 'Sore (25%)', kcal: Math.round(energi * 0.25) },
+                { label: 'Selingan (20%)', kcal: Math.round(energi * 0.20) }
+            ];
+            document.getElementById('da-res-meals').innerHTML = meals.map(m =>
+                `<div class="p-2 rounded-xl bg-white border border-amber-200 text-center"><div class="text-[10px] text-slate-500 font-bold">${m.label}</div><div class="font-extrabold text-amber-900">${m.kcal} kkal</div></div>`
+            ).join('');
+            document.getElementById('da-res-rec').textContent = `Rekomendasi Diet: ${rec}`;
+
+            // Update PAGT / ADIME
+            document.getElementById('da-adime-a').textContent = `BB ${weight} kg, TB ${height} cm, BBI ${bbi.toFixed(1)} kg, IMT ${imt.toFixed(1)} (${status}), LILA ${lila > 0 ? lila + ' cm' : '-'}, Skor MST ${mstScore}.`;
+            document.getElementById('da-adime-d').textContent = mstScore >= 2
+                ? `Risiko malnutrisi berkaitan dengan penurunan BB/asupan makan ditandai skor MST ${mstScore} dan IMT ${imt.toFixed(1)}.`
+                : `Status gizi ${status} (IMT ${imt.toFixed(1)}) tanpa risiko malnutrisi berat (MST ${mstScore}).`;
+            document.getElementById('da-adime-i').textContent = `Pemberian ${rec} energi ${energi} kkal/hari (P: ${proteinG}g, L: ${lemakG}g, KH: ${karboG}g), cairan ±${fluidMl} ml/hari dalam 3 kali makan utama + 2 selingan.`;
+            document.getElementById('da-adime-me').textContent = `Pantau asupan makan (≥80%), sisa makanan harian, toleransi diet, dan berat badan berkala.`;
+
+            showToast('Analisis gizi lengkap & PAGT/ADIME berhasil dihitung.', 'success');
+        }
+
+        function printADIMEReport() {
+            const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('report-modal-title').textContent = 'Lembar Asuhan Gizi Terstandar (PAGT / ADIME)';
+            document.getElementById('report-modal-body').innerHTML = `
+                <div class="text-center font-bold border-b-2 border-slate-800 pb-3 mb-3">
+                    <div class="text-base text-sky-950">${escapeHtml(hospitalInfo.name)}</div>
+                    <div class="text-xs uppercase mt-1">Dokumentasi Asuhan Gizi Terstandar (PAGT / ADIME)</div>
+                    <div class="text-[10px] font-normal text-slate-500">${escapeHtml(today)}</div>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="p-3 border rounded-lg"><b>A — Assessment:</b> ${escapeHtml(document.getElementById('da-adime-a')?.textContent || '-')}</div>
+                    <div class="p-3 border rounded-lg"><b>D — Diagnosis Gizi:</b> ${escapeHtml(document.getElementById('da-adime-d')?.textContent || '-')}</div>
+                    <div class="p-3 border rounded-lg"><b>I — Intervensi Gizi:</b> ${escapeHtml(document.getElementById('da-adime-i')?.textContent || '-')}</div>
+                    <div class="p-3 border rounded-lg"><b>ME — Monitoring &amp; Evaluasi:</b> ${escapeHtml(document.getElementById('da-adime-me')?.textContent || '-')}</div>
+                </div>`;
+            const modal = document.getElementById('report-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openReport(title) {
+            const reportDate = document.getElementById('report-date')?.value || new Date().toISOString().split('T')[0];
+            const todayFormatted = new Date(reportDate).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const activePatients = patients.filter(p => p.statusPasien !== 'Pulang');
+
+            let contentHtml = '';
+
+            if (title.includes('Sampel')) {
+                const savedSample = sampleCheckMap[kitchenSession] || {};
+                const sampleCats = ['Makanan Pokok', 'Lauk Nabati', 'Lauk Hewani', 'Sayur'];
+                contentHtml = `
+                    <p class="mb-2 text-slate-600">Sesi: <b>${escapeHtml(kitchenSession)}</b></p>
+                    <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+                        <thead><tr class="bg-purple-50 text-purple-950 border-b border-slate-300">
+                            <th class="p-2 border border-slate-300">No</th>
+                            <th class="p-2 border border-slate-300">Kategori Sampel Makanan</th>
+                            <th class="p-2 border border-slate-300 text-center">Status Kesesuaian</th>
+                        </tr></thead>
+                        <tbody>
+                            ${sampleCats.map((cat, i) => {
+                                const ok = savedSample[cat] !== false;
+                                return `<tr>
+                                    <td class="p-2 border border-slate-300">${i + 1}</td>
+                                    <td class="p-2 border border-slate-300 font-semibold">${escapeHtml(cat)}</td>
+                                    <td class="p-2 border border-slate-300 text-center font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? 'Sesuai' : 'Tidak Sesuai'}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>`;
+            } else if (title.includes('QC')) {
+                const savedQc = qcCheckMap[kitchenSession] || {};
+                const qcParams = [
+                    '1. Jumlah Porsi Makan', '2. Kebersihan Alat Makan', '3. Tidak ada benda asing',
+                    '4. Penampilan Makanan', '5. Rasa Makanan', '6. Label Makan',
+                    '7. Kesesuaian Menu Diet', '8. Kebersihan Petugas', '9. Kebersihan Area Produksi'
+                ];
+                contentHtml = `
+                    <p class="mb-2 text-slate-600">Sesi: <b>${escapeHtml(kitchenSession)}</b></p>
+                    <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+                        <thead><tr class="bg-rose-50 text-rose-950 border-b border-slate-300">
+                            <th class="p-2 border border-slate-300">Parameter Quality Control</th>
+                            <th class="p-2 border border-slate-300 text-center">Status</th>
+                        </tr></thead>
+                        <tbody>
+                            ${qcParams.map(param => {
+                                const ok = savedQc[param] !== false;
+                                return `<tr>
+                                    <td class="p-2 border border-slate-300 font-medium">${escapeHtml(param)}</td>
+                                    <td class="p-2 border border-slate-300 text-center font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? 'Sesuai' : 'Tidak Sesuai'}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>`;
+            } else if (title.includes('Kesesuaian Diet')) {
+                contentHtml = `
+                    <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+                        <thead><tr class="bg-teal-50 text-teal-950 border-b border-slate-300">
+                            <th class="p-2 border border-slate-300">Pasien / RM</th>
+                            <th class="p-2 border border-slate-300">Ruangan</th>
+                            <th class="p-2 border border-slate-300">Diet Resep</th>
+                            <th class="p-2 border border-slate-300 text-center">Pagi</th>
+                            <th class="p-2 border border-slate-300 text-center">Siang</th>
+                            <th class="p-2 border border-slate-300 text-center">Sore</th>
+                        </tr></thead>
+                        <tbody>
+                            ${activePatients.map(p => {
+                                const ev = evalMap[p.id] || { pagi: 'Sesuai', siang: 'Sesuai', sore: 'Sesuai' };
+                                return `<tr>
+                                    <td class="p-2 border border-slate-300 font-bold">${escapeHtml(p.nama)}<div class="text-[10px] font-normal">${escapeHtml(p.no_rm)}</div></td>
+                                    <td class="p-2 border border-slate-300">${escapeHtml(p.ruangan)}</td>
+                                    <td class="p-2 border border-slate-300">${escapeHtml(p.diet)} (${escapeHtml(p.bentuk)})</td>
+                                    <td class="p-2 border border-slate-300 text-center">${escapeHtml(ev.pagi)}</td>
+                                    <td class="p-2 border border-slate-300 text-center">${escapeHtml(ev.siang)}</td>
+                                    <td class="p-2 border border-slate-300 text-center">${escapeHtml(ev.sore)}</td>
+                                </tr>`;
+                            }).join('') || '<tr><td colspan="6" class="p-3 text-center text-slate-400">Tidak ada pasien aktif.</td></tr>'}
+                        </tbody>
+                    </table>`;
+            } else {
+                contentHtml = `
+                    <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+                        <thead><tr class="bg-sky-50 text-sky-950 border-b border-slate-300">
+                            <th class="p-2 border border-slate-300">No</th>
+                            <th class="p-2 border border-slate-300">Pasien / No. RM</th>
+                            <th class="p-2 border border-slate-300">Ruangan / Bed</th>
+                            <th class="p-2 border border-slate-300">Diet &amp; Bentuk</th>
+                            <th class="p-2 border border-slate-300">Konsultasi</th>
+                            <th class="p-2 border border-slate-300">Konsumsi</th>
+                            <th class="p-2 border border-slate-300 text-center">Status Kirim (${escapeHtml(courierSession)})</th>
+                        </tr></thead>
+                        <tbody>
+                            ${activePatients.map((p, i) => {
+                                const sent = !!deliveredMap[`${courierSession}_${p.id}`]?.sent;
+                                return `<tr>
+                                    <td class="p-2 border border-slate-300">${i + 1}</td>
+                                    <td class="p-2 border border-slate-300 font-bold">${escapeHtml(p.nama)}<div class="text-[10px] font-normal">${escapeHtml(p.no_rm)}</div></td>
+                                    <td class="p-2 border border-slate-300">${escapeHtml(p.ruangan)} / ${escapeHtml(p.bed)}</td>
+                                    <td class="p-2 border border-slate-300">${escapeHtml(p.diet)} (${escapeHtml(p.bentuk)})</td>
+                                    <td class="p-2 border border-slate-300">${escapeHtml(p.konsul)}</td>
+                                    <td class="p-2 border border-slate-300">${escapeHtml(p.konsumsi || 'Habis')}</td>
+                                    <td class="p-2 border border-slate-300 text-center font-bold ${sent ? 'text-emerald-700' : 'text-amber-700'}">${sent ? 'Terkirim' : 'Belum'}</td>
+                                </tr>`;
+                            }).join('') || '<tr><td colspan="7" class="p-3 text-center text-slate-400">Tidak ada pasien aktif.</td></tr>'}
+                        </tbody>
+                    </table>`;
+            }
+
+            document.getElementById('report-modal-title').textContent = title;
+            document.getElementById('report-modal-body').innerHTML = `
+                <div class="text-center font-bold border-b-2 border-slate-800 pb-3 mb-3">
+                    <div class="text-base text-sky-950">${escapeHtml(hospitalInfo.name)}</div>
+                    <div class="text-[10px] font-normal text-slate-600">${escapeHtml(hospitalInfo.address)} · Telp: ${escapeHtml(hospitalInfo.phone)}</div>
+                    <div class="text-xs uppercase mt-1 text-slate-900">${escapeHtml(title)}</div>
+                    <div class="text-[10px] font-normal text-slate-500">Tanggal: ${escapeHtml(todayFormatted)} · Total Pasien Aktif: ${activePatients.length}</div>
+                </div>
+                ${contentHtml}
+                <div class="pt-6 flex justify-end text-center text-[11px]">
+                    <div><p>${escapeHtml(todayFormatted)}</p><p class="font-bold">Ahli Gizi Penanggung Jawab</p><div class="h-12"></div><p class="font-bold underline">${escapeHtml(hospitalInfo.nutritionist)}</p><p>NIP. ${escapeHtml(hospitalInfo.nip)}</p></div>
+                </div>`;
+            const modal = document.getElementById('report-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReport() {
+            const modal = document.getElementById('report-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveHospitalSettings() {
+            hospitalInfo.name = document.getElementById('set-rs-name')?.value.trim() || hospitalInfo.name;
+            hospitalInfo.phone = document.getElementById('set-rs-phone')?.value.trim() || hospitalInfo.phone;
+            hospitalInfo.wa = document.getElementById('set-rs-wa')?.value.trim() || hospitalInfo.wa;
+            hospitalInfo.address = document.getElementById('set-rs-address')?.value.trim() || hospitalInfo.address;
+            hospitalInfo.nutritionist = document.getElementById('set-nutri-name')?.value.trim() || hospitalInfo.nutritionist;
+            hospitalInfo.nip = document.getElementById('set-nutri-nip')?.value.trim() || hospitalInfo.nip;
+            const metaEl = document.getElementById('header-hospital-meta');
+            if (metaEl) metaEl.textContent = hospitalInfo.name;
+            const loginTitle = document.getElementById('login-hospital-title');
+            if (loginTitle) loginTitle.textContent = hospitalInfo.name;
+            showToast('Pengaturan instansi berhasil disimpan.', 'success');
+        }
+
+        function renderRooms() {
+            const tbody = document.getElementById('rooms-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = hospitalRooms.map(r => `<tr class="hover:bg-sky-50/50">
+                <td class="p-3 font-bold text-sky-950">${escapeHtml(r.nama)}</td>
+                <td class="p-3 text-slate-600">${escapeHtml(r.bedCodes || '-')}</td>
+                <td class="p-3 text-center whitespace-nowrap space-x-1">
+                    <button type="button" onclick="openRoomModal(${r.id})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-[10px] font-bold" title="Edit"><i class="fas fa-edit"></i></button>
+                    <button type="button" onclick="deleteRoom(${r.id})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg text-[10px] font-bold" title="Hapus"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>`).join('') || '<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data ruangan.</td></tr>';
+        }
+
+        function openRoomModal(id = null) {
+            const modal = document.getElementById('room-modal');
+            const r = id ? hospitalRooms.find(x => x.id === id) : null;
+            document.getElementById('room-modal-title').textContent = r ? 'Edit Ruangan & Kode Bed' : 'Tambah Ruangan & Kode Bed';
+            document.getElementById('r-id').value = r ? r.id : '';
+            document.getElementById('r-nama').value = r ? r.nama : '';
+            document.getElementById('r-beds').value = r ? (r.bedCodes || '') : '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRoomModal() {
+            const modal = document.getElementById('room-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveRoom(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('r-id').value;
+            const nama = document.getElementById('r-nama').value.trim();
+            const bedCodes = document.getElementById('r-beds').value.trim();
+            if (idVal) {
+                const idx = hospitalRooms.findIndex(x => x.id === Number(idVal));
+                if (idx !== -1) hospitalRooms[idx] = { ...hospitalRooms[idx], nama, bedCodes };
+                showToast('Data ruangan berhasil diperbarui.', 'success');
+            } else {
+                hospitalRooms.push({ id: Date.now(), nama, bedCodes });
+                showToast('Ruangan baru berhasil ditambahkan.', 'success');
+            }
+            closeRoomModal();
+            renderRooms();
+        }
+
+        function deleteRoom(id) {
+            hospitalRooms = hospitalRooms.filter(r => r.id !== id);
+            renderRooms();
+            showToast('Ruangan berhasil dihapus.', 'info');
+        }
+
+        // ============================================================
+        // TOGGLE DARK MODE / LIGHT MODE (Tersimpan di localStorage)
+        // ============================================================
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = isDark ? 'fas fa-sun text-sm text-amber-400' : 'fas fa-moon text-sm';
+            }
+        }
+
+        function toggleTheme() {
+            const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            localStorage.setItem('sim_gizi_theme', next);
+            applyTheme(next);
+            showToast(next === 'dark' ? 'Dark Mode diaktifkan.' : 'Light Mode diaktifkan.', 'info');
+        }
+
+        (function initTheme() {
+            const saved = localStorage.getItem('sim_gizi_theme') || 'light';
+            applyTheme(saved);
+        })();
+
+        // ============================================================
+        // JAM & TANGGAL REAL-TIME + PEMANTAUAN STATUS SERVER
+        // ============================================================
+        function updateLiveClock() {
+            const el = document.getElementById('live-datetime');
+            if (!el) return;
+            const now = new Date();
+            const tgl = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+            const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+            el.textContent = `${tgl} · ${jam} WIB`;
+        }
+
+        function updateServerStatus() {
+            const badge = document.getElementById('server-status-badge');
+            const dot = document.getElementById('server-status-dot');
+            const text = document.getElementById('server-status-text');
+            const sideText = document.getElementById('banner-connection-text');
+            const isOnline = navigator.onLine;
+
+            let label = 'Server Offline';
+            let cls = 'bg-rose-50 text-rose-700 border-rose-200';
+            let dotPing = 'bg-rose-400';
+            let dotSolid = 'bg-rose-500';
+
+            if (!isOnline) {
+                label = 'Offline (Tanpa Internet)';
+            } else if (sb) {
+                label = 'Supabase Terhubung';
+                cls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                dotPing = 'bg-emerald-400';
+                dotSolid = 'bg-emerald-500';
+            } else {
+                label = 'Online · Mode Demo';
+                cls = 'bg-amber-50 text-amber-700 border-amber-200';
+                dotPing = 'bg-amber-400';
+                dotSolid = 'bg-amber-500';
+            }
+
+            if (badge) badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${cls}`;
+            if (text) text.textContent = label;
+            if (sideText) sideText.textContent = label;
+            if (dot) {
+                dot.innerHTML = `<span class="animate-ping absolute inline-flex h-full w-full rounded-full ${dotPing} opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 ${dotSolid}"></span>`;
+            }
+        }
+
+        window.addEventListener('online', () => { updateServerStatus(); showToast('Koneksi server kembali Online.', 'success'); });
+        window.addEventListener('offline', () => { updateServerStatus(); showToast('Koneksi terputus (Offline).', 'error'); });
+
+        updateLiveClock();
+        updateServerStatus();
+        setInterval(updateLiveClock, 1000);
+    </script>
+</body>
+</html>
